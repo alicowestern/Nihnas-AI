@@ -1,0 +1,522 @@
+import "server-only";
+
+import { cacheLife, cacheTag } from "next/cache";
+import {
+  heroContent,
+  learningThemes,
+  organizationInfo,
+  pilotPlanSummary,
+} from "@/data/siteContent";
+import { getPublicStorageUrl } from "@/lib/supabase/env";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
+
+export interface PublicSiteSettings {
+  organizationName: string;
+  tagline: string;
+  subtitle: string;
+  location: string;
+  expansionNote: string;
+  educationalNotice: string;
+  officialEmail: string;
+  officialPhone: string | null;
+  socialLinks: { label: string; url: string }[];
+  logoUrl: string | null;
+  heroEyebrow: string;
+  heroHeadline: string;
+  heroSupportingText: string;
+  heroImageUrl: string | null;
+  pilotPlanItems: { label: string; value: string; detail: string }[];
+  isDatabaseConnected: boolean;
+}
+
+export interface PublicProgram {
+  id: string;
+  slug: string;
+  themeLabel: string;
+  title: string;
+  summary: string;
+  audience: string;
+  outcomes: string[];
+  imageUrl: string | null;
+}
+
+export interface CustomEventField {
+  id: string;
+  label: string;
+  type: "text" | "textarea" | "select";
+  required: boolean;
+  options?: string[];
+}
+
+export interface PublicEvent {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  fullDetails: string;
+  category: string;
+  bannerImageUrl: string | null;
+  eventDate: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  venue: string;
+  targetAudience: string;
+  registrationOpensAt: string | null;
+  registrationClosesAt: string | null;
+  capacity: number | null;
+  registrationEnabled: boolean;
+  customFields: CustomEventField[];
+  status: "published" | "completed" | "cancelled";
+}
+
+export interface PublicAnnouncement {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  body: string;
+  category: string;
+  imageUrl: string | null;
+  attachmentName: string | null;
+  attachmentUrl: string | null;
+  location: string | null;
+  publishedAt: string | null;
+  relatedEventSlug: string | null;
+  registrationLink: string | null;
+}
+
+export interface PublicTeamProfile {
+  id: string;
+  fullName: string;
+  roleTitle: string;
+  shortBio: string;
+  photoUrl: string | null;
+  skills: string[];
+  socialLinks: { platform: string; url: string }[];
+}
+
+export interface PublicResource {
+  id: string;
+  title: string;
+  description: string;
+  themeCategory: string;
+  resourceType: string;
+  audience: string;
+  fileUrl: string | null;
+  externalUrl: string | null;
+}
+
+export interface PublicGalleryItem {
+  id: string;
+  title: string;
+  caption: string;
+  mediaType: "photo" | "video";
+  mediaUrl: string | null;
+  externalVideoUrl: string | null;
+  activityDate: string | null;
+  location: string | null;
+}
+
+export interface PublicPartner {
+  id: string;
+  name: string;
+  partnerType: string;
+  description: string | null;
+  websiteUrl: string | null;
+  logoUrl: string | null;
+}
+
+export interface PublicVerifiedMetric {
+  id: string;
+  metricKey: string;
+  label: string;
+  recordedValue: string;
+  targetValue: string | null;
+  notes: string | null;
+}
+
+function getDefaultSettings(isDatabaseConnected: boolean): PublicSiteSettings {
+  return {
+    organizationName: organizationInfo.name,
+    tagline: organizationInfo.tagline,
+    subtitle: organizationInfo.subtitle,
+    location: organizationInfo.location,
+    expansionNote: organizationInfo.expansionNote,
+    educationalNotice: organizationInfo.educationalNotice,
+    officialEmail: organizationInfo.email,
+    officialPhone: null,
+    socialLinks: [],
+    logoUrl: "/logo.png",
+    heroEyebrow: heroContent.eyebrow,
+    heroHeadline: heroContent.headline,
+    heroSupportingText: heroContent.supportingText,
+    heroImageUrl: null,
+    pilotPlanItems: [...pilotPlanSummary.items],
+    isDatabaseConnected,
+  };
+}
+
+export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("public-site", "site-settings");
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return getDefaultSettings(false);
+
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("*")
+    .eq("id", "default")
+    .maybeSingle();
+
+  if (error || !data) {
+    return getDefaultSettings(true);
+  }
+
+  return {
+    organizationName: data.organization_name,
+    tagline: data.tagline,
+    subtitle: data.subtitle,
+    location: data.location,
+    expansionNote: data.expansion_note,
+    educationalNotice: data.educational_notice,
+    officialEmail: data.official_email,
+    officialPhone: data.official_phone,
+    socialLinks: Array.isArray(data.social_links) ? data.social_links : [],
+    logoUrl: getPublicStorageUrl("public-media", data.logo_path) ?? "/logo.png",
+    heroEyebrow: data.hero_eyebrow,
+    heroHeadline: data.hero_headline,
+    heroSupportingText: data.hero_supporting_text,
+    heroImageUrl: getPublicStorageUrl("public-media", data.hero_image_path),
+    pilotPlanItems: Array.isArray(data.pilot_plan_items)
+      ? data.pilot_plan_items
+      : [...pilotPlanSummary.items],
+    isDatabaseConnected: true,
+  };
+}
+
+export async function getPublishedPrograms(): Promise<PublicProgram[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("public-site", "programs");
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return learningThemes.map((t) => ({
+      id: t.id,
+      slug: t.id,
+      themeLabel: t.number,
+      title: t.title,
+      summary: t.summary,
+      audience: t.audience,
+      outcomes: t.studentOutcomes,
+      imageUrl: null,
+    }));
+  }
+
+  const { data, error } = await supabase
+    .from("programs")
+    .select("*")
+    .eq("status", "published")
+    .order("display_order", { ascending: true });
+
+  if (error || !data) return [];
+
+  return data.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    themeLabel: row.theme_label,
+    title: row.title,
+    summary: row.summary,
+    audience: row.audience,
+    outcomes: Array.isArray(row.outcomes) ? row.outcomes : [],
+    imageUrl: getPublicStorageUrl("public-media", row.image_path),
+  }));
+}
+
+export async function getPublishedEvents(): Promise<PublicEvent[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("public-site", "events");
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("events")
+    .select("*")
+    .in("status", ["published", "completed", "cancelled"])
+    .order("event_date", { ascending: true, nullsFirst: false });
+
+  if (error || !data) return [];
+
+  return data.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    description: row.description,
+    fullDetails: row.full_details,
+    category: row.category,
+    bannerImageUrl: getPublicStorageUrl("public-media", row.banner_image_path),
+    eventDate: row.event_date,
+    startTime: row.start_time,
+    endTime: row.end_time,
+    venue: row.venue,
+    targetAudience: row.target_audience,
+    registrationOpensAt: row.registration_opens_at,
+    registrationClosesAt: row.registration_closes_at,
+    capacity: row.capacity,
+    registrationEnabled: Boolean(row.registration_enabled),
+    customFields: Array.isArray(row.custom_fields) ? row.custom_fields : [],
+    status: row.status,
+  }));
+}
+
+export async function getPublishedEventBySlug(slug: string): Promise<PublicEvent | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("public-site", "events", `event:${slug}`);
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("events")
+    .select("*")
+    .eq("slug", slug)
+    .in("status", ["published", "completed", "cancelled"])
+    .maybeSingle();
+
+  if (error || !data) return null;
+
+  return {
+    id: data.id,
+    slug: data.slug,
+    title: data.title,
+    description: data.description,
+    fullDetails: data.full_details,
+    category: data.category,
+    bannerImageUrl: getPublicStorageUrl("public-media", data.banner_image_path),
+    eventDate: data.event_date,
+    startTime: data.start_time,
+    endTime: data.end_time,
+    venue: data.venue,
+    targetAudience: data.target_audience,
+    registrationOpensAt: data.registration_opens_at,
+    registrationClosesAt: data.registration_closes_at,
+    capacity: data.capacity,
+    registrationEnabled: Boolean(data.registration_enabled),
+    customFields: Array.isArray(data.custom_fields) ? data.custom_fields : [],
+    status: data.status,
+  };
+}
+
+export async function getPublishedAnnouncements(): Promise<PublicAnnouncement[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("public-site", "announcements");
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("announcements")
+    .select("*, events(slug)")
+    .eq("status", "published")
+    .order("published_at", { ascending: false, nullsFirst: false });
+
+  if (error || !data) return [];
+
+  return data.map((row) => {
+    const related = row.events as { slug?: string } | null;
+    return {
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      summary: row.summary,
+      body: row.body,
+      category: row.category,
+      imageUrl: getPublicStorageUrl("public-media", row.image_path),
+      attachmentName: row.attachment_name,
+      attachmentUrl: getPublicStorageUrl("public-media", row.attachment_path),
+      location: row.location,
+      publishedAt: row.published_at,
+      relatedEventSlug: related?.slug ?? null,
+      registrationLink: row.registration_link,
+    };
+  });
+}
+
+export async function getPublishedAnnouncementBySlug(
+  slug: string
+): Promise<PublicAnnouncement | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("public-site", "announcements", `announcement:${slug}`);
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("announcements")
+    .select("*, events(slug)")
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error || !data) return null;
+
+  const related = data.events as { slug?: string } | null;
+  return {
+    id: data.id,
+    slug: data.slug,
+    title: data.title,
+    summary: data.summary,
+    body: data.body,
+    category: data.category,
+    imageUrl: getPublicStorageUrl("public-media", data.image_path),
+    attachmentName: data.attachment_name,
+    attachmentUrl: getPublicStorageUrl("public-media", data.attachment_path),
+    location: data.location,
+    publishedAt: data.published_at,
+    relatedEventSlug: related?.slug ?? null,
+    registrationLink: data.registration_link,
+  };
+}
+
+export async function getPublishedTeamProfiles(): Promise<PublicTeamProfile[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("public-site", "team");
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("team_members")
+    .select("*")
+    .eq("status", "published")
+    .order("display_order", { ascending: true })
+    .limit(5);
+
+  if (error || !data) return [];
+
+  return data.map((row) => ({
+    id: row.id,
+    fullName: row.full_name,
+    roleTitle: row.role_title,
+    shortBio: row.short_bio,
+    photoUrl: getPublicStorageUrl("public-media", row.photo_path),
+    skills: Array.isArray(row.skills) ? row.skills : [],
+    socialLinks: Array.isArray(row.social_links) ? row.social_links : [],
+  }));
+}
+
+export async function getPublishedResources(): Promise<PublicResource[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("public-site", "resources");
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("resources")
+    .select("*")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+
+  if (error || !data) return [];
+
+  return data.map((row) => ({
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    themeCategory: row.theme_category,
+    resourceType: row.resource_type,
+    audience: row.audience,
+    fileUrl: getPublicStorageUrl("public-media", row.file_path),
+    externalUrl: row.external_url,
+  }));
+}
+
+export async function getPublishedGalleryItems(): Promise<PublicGalleryItem[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("public-site", "gallery");
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("gallery_items")
+    .select("*")
+    .eq("status", "published")
+    .order("activity_date", { ascending: false, nullsFirst: false });
+
+  if (error || !data) return [];
+
+  return data.map((row) => ({
+    id: row.id,
+    title: row.title,
+    caption: row.caption,
+    mediaType: row.media_type,
+    mediaUrl: getPublicStorageUrl("public-media", row.media_path),
+    externalVideoUrl: row.external_video_url,
+    activityDate: row.activity_date,
+    location: row.location,
+  }));
+}
+
+export async function getPublishedPartners(): Promise<PublicPartner[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("public-site", "partners");
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("partners")
+    .select("*")
+    .eq("status", "published")
+    .order("display_order", { ascending: true });
+
+  if (error || !data) return [];
+
+  return data.map((row) => ({
+    id: row.id,
+    name: row.name,
+    partnerType: row.partner_type,
+    description: row.description,
+    websiteUrl: row.website_url,
+    logoUrl: getPublicStorageUrl("public-media", row.logo_path),
+  }));
+}
+
+export async function getVerifiedImpactMetrics(): Promise<PublicVerifiedMetric[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("public-site", "impact-metrics");
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("impact_metrics")
+    .select("id, metric_key, label, recorded_value, target_value, notes")
+    .eq("is_published", true)
+    .not("verified_by", "is", null);
+
+  if (error || !data) return [];
+
+  return data.map((row) => ({
+    id: row.id,
+    metricKey: row.metric_key,
+    label: row.label,
+    recordedValue: row.recorded_value,
+    targetValue: row.target_value,
+    notes: row.notes,
+  }));
+}
