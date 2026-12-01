@@ -1,0 +1,480 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { FileUploadField } from "@/components/admin/FileUploadField";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { StateNotice } from "@/components/ui/StateNotice";
+import { ROLE_LABELS, type AdminRole } from "@/lib/auth/permissions";
+
+interface AdminUserRow {
+  id: string;
+  email: string;
+  full_name: string;
+  role: AdminRole;
+  is_active: boolean;
+}
+
+interface ContactMessageRow {
+  id: string;
+  sender_name: string;
+  contact_info: string;
+  organization: string | null;
+  inquiry_type: string;
+  message: string;
+  status: "new" | "reviewed" | "archived";
+  created_at: string;
+}
+
+export function SettingsUsersClient({ adminRole }: { adminRole: AdminRole }) {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const [canManageUsers, setCanManageUsers] = useState(false);
+  const [canEditSettings, setCanEditSettings] = useState(false);
+  const [adminUsers, setAdminUsers] = useState<AdminUserRow[]>([]);
+  const [messages, setMessages] = useState<ContactMessageRow[]>([]);
+
+  // Site settings state
+  const [organizationName, setOrganizationName] = useState("ንሕናስ AI");
+  const [tagline, setTagline] = useState("");
+  const [subtitle, setSubtitle] = useState("");
+  const [location, setLocation] = useState("");
+  const [expansionNote, setExpansionNote] = useState("");
+  const [educationalNotice, setEducationalNotice] = useState("");
+  const [officialEmail, setOfficialEmail] = useState("");
+  const [officialPhone, setOfficialPhone] = useState("");
+  const [logoPath, setLogoPath] = useState<string | null>(null);
+  const [heroEyebrow, setHeroEyebrow] = useState("");
+  const [heroHeadline, setHeroHeadline] = useState("");
+  const [heroSupportingText, setHeroSupportingText] = useState("");
+  const [heroImagePath, setHeroImagePath] = useState<string | null>(null);
+
+  // New user state (Founder only)
+  const [newEmail, setNewEmail] = useState("");
+  const [newName, setNewName] = useState("");
+  const [newRole, setNewRole] = useState<"administrator" | "content_editor">(
+    "content_editor"
+  );
+  const [newPassword, setNewPassword] = useState("");
+
+  const loadAll = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/settings");
+      const data = await res.json();
+      if (res.ok) {
+        setCanManageUsers(Boolean(data.canManageUsers));
+        setCanEditSettings(Boolean(data.canEditSettings));
+        setAdminUsers(data.adminUsers ?? []);
+        if (data.settings) {
+          setOrganizationName(data.settings.organization_name ?? "ንሕናስ AI");
+          setTagline(data.settings.tagline ?? "");
+          setSubtitle(data.settings.subtitle ?? "");
+          setLocation(data.settings.location ?? "");
+          setExpansionNote(data.settings.expansion_note ?? "");
+          setEducationalNotice(data.settings.educational_notice ?? "");
+          setOfficialEmail(data.settings.official_email ?? "");
+          setOfficialPhone(data.settings.official_phone ?? "");
+          setLogoPath(data.settings.logo_path ?? null);
+          setHeroEyebrow(data.settings.hero_eyebrow ?? "");
+          setHeroHeadline(data.settings.hero_headline ?? "");
+          setHeroSupportingText(data.settings.hero_supporting_text ?? "");
+          setHeroImagePath(data.settings.hero_image_path ?? null);
+        }
+      }
+
+      if (adminRole !== "content_editor") {
+        const msgRes = await fetch("/api/admin/schools-reports?view=messages");
+        const msgData = await msgRes.json();
+        if (msgRes.ok) {
+          setMessages(msgData.messages ?? []);
+        }
+      }
+    } catch {
+      setError("Network error while loading settings.");
+    } finally {
+      setLoading(false);
+    }
+  }, [adminRole]);
+
+  useEffect(() => {
+    let active = true;
+    async function init() {
+      if (!active) return;
+      await loadAll();
+    }
+    void init();
+    return () => {
+      active = false;
+    };
+  }, [loadAll]);
+
+  async function handleSaveSettings(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setNotice(null);
+
+    const res = await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        section: "site_settings",
+        data: {
+          organizationName,
+          tagline,
+          subtitle,
+          location,
+          expansionNote,
+          educationalNotice,
+          officialEmail,
+          officialPhone: officialPhone || null,
+          logoPath,
+          heroEyebrow,
+          heroHeadline,
+          heroSupportingText,
+          heroImagePath,
+        },
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) setError(data.error || "Unable to save settings.");
+    else setNotice("Website settings updated.");
+  }
+
+  async function handleCreateUser(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setNotice(null);
+
+    const res = await fetch("/api/admin/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: newEmail,
+        fullName: newName,
+        role: newRole,
+        temporaryPassword: newPassword,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) setError(data.error || "Unable to create admin user.");
+    else {
+      setNotice(`Admin account created for ${data.user.email}.`);
+      setNewEmail("");
+      setNewName("");
+      setNewPassword("");
+      await loadAll();
+    }
+  }
+
+  async function toggleUserActive(user: AdminUserRow) {
+    setError(null);
+    const res = await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        section: "admin_user",
+        data: { id: user.id, isActive: !user.is_active },
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) setError(data.error || "Action blocked.");
+    else await loadAll();
+  }
+
+  async function updateMessageStatus(id: string, status: "reviewed" | "archived") {
+    await fetch("/api/admin/schools-reports", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "contact_message", data: { id, status } }),
+    });
+    await loadAll();
+  }
+
+  if (loading) {
+    return (
+      <StateNotice variant="loading" title="Loading settings..." description="Please wait." />
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      {error ? <StateNotice variant="error" title="Error" description={error} /> : null}
+      {notice ? <StateNotice variant="info" title="Updated" description={notice} /> : null}
+
+      {canEditSettings ? (
+        <form
+          onSubmit={handleSaveSettings}
+          className="space-y-4 rounded-lg border border-slate-200 bg-white p-6"
+        >
+          <h2 className="text-base font-bold text-navy-900">
+            Branding, Hero &amp; Contact Settings
+          </h2>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold text-navy-900">
+                Organization Name
+              </label>
+              <input
+                type="text"
+                required
+                value={organizationName}
+                onChange={(e) => setOrganizationName(e.target.value)}
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-navy-900">
+                Official Slogan
+              </label>
+              <input
+                type="text"
+                required
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value)}
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold text-navy-900">
+                Official Email
+              </label>
+              <input
+                type="email"
+                required
+                value={officialEmail}
+                onChange={(e) => setOfficialEmail(e.target.value)}
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-navy-900">
+                Official Phone (Optional)
+              </label>
+              <input
+                type="text"
+                value={officialPhone}
+                onChange={(e) => setOfficialPhone(e.target.value)}
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FileUploadField
+              label="Official ንሕናስ AI Logo File"
+              bucket="public-media"
+              folder="brand"
+              accept="image/svg+xml,image/png,image/jpeg,image/webp"
+              currentPath={logoPath}
+              onUploaded={(path) => setLogoPath(path)}
+            />
+            <FileUploadField
+              label="Homepage Hero Photograph"
+              bucket="public-media"
+              folder="brand"
+              accept="image/jpeg,image/png,image/webp"
+              currentPath={heroImagePath}
+              onUploaded={(path) => setHeroImagePath(path)}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-navy-900">
+              Hero Headline
+            </label>
+            <input
+              type="text"
+              required
+              value={heroHeadline}
+              onChange={(e) => setHeroHeadline(e.target.value)}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-navy-900">
+              Hero Supporting Text
+            </label>
+            <textarea
+              required
+              rows={2}
+              value={heroSupportingText}
+              onChange={(e) => setHeroSupportingText(e.target.value)}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <Button type="submit" variant="primary" size="md">
+            Save Website Settings
+          </Button>
+        </form>
+      ) : (
+        <StateNotice
+          variant="info"
+          title="Settings Restricted"
+          description="Website-wide settings and admin user management require Administrator or Founder permissions."
+        />
+      )}
+
+      {canManageUsers ? (
+        <div className="grid gap-8 lg:grid-cols-12">
+          <form
+            onSubmit={handleCreateUser}
+            className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 lg:col-span-5"
+          >
+            <h2 className="text-base font-bold text-navy-900">
+              Add Administrator or Content Editor (Founder Only)
+            </h2>
+            <div>
+              <label className="block text-xs font-semibold text-navy-900">Full Name *</label>
+              <input
+                type="text"
+                required
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-navy-900">Email *</label>
+              <input
+                type="email"
+                required
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-navy-900">Role *</label>
+              <select
+                value={newRole}
+                onChange={(e) =>
+                  setNewRole(e.target.value as "administrator" | "content_editor")
+                }
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              >
+                <option value="administrator">Administrator</option>
+                <option value="content_editor">Content Editor</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-navy-900">
+                Temporary Password (min 12 chars) *
+              </label>
+              <input
+                type="password"
+                required
+                minLength={12}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <Button type="submit" variant="secondary" size="md" className="w-full">
+              Create Admin Account
+            </Button>
+          </form>
+
+          <div className="rounded-lg border border-slate-200 bg-white p-6 lg:col-span-7">
+            <h2 className="text-base font-bold text-navy-900">
+              Admin Accounts ({adminUsers.length})
+            </h2>
+            <div className="mt-4 space-y-3">
+              {adminUsers.map((u) => (
+                <div
+                  key={u.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 p-4"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={u.role === "founder" ? "amber" : "teal"}>
+                        {ROLE_LABELS[u.role]}
+                      </Badge>
+                      <span className="font-semibold text-navy-900">{u.full_name}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-slate-600">
+                      {u.email} · {u.is_active ? "Active" : "Deactivated"}
+                    </p>
+                  </div>
+                  {u.role !== "founder" ? (
+                    <button
+                      type="button"
+                      onClick={() => void toggleUserActive(u)}
+                      className="rounded border border-slate-300 px-3 py-1 text-xs font-semibold text-navy-900 hover:bg-slate-50"
+                    >
+                      {u.is_active ? "Deactivate" : "Reactivate"}
+                    </button>
+                  ) : (
+                    <span className="text-xs font-medium text-slate-400">
+                      Protected Founder
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {adminRole !== "content_editor" ? (
+        <div className="rounded-lg border border-slate-200 bg-white p-6">
+          <h2 className="text-base font-bold text-navy-900">
+            Contact &amp; Partnership Inquiries ({messages.length})
+          </h2>
+          <div className="mt-4 space-y-3">
+            {messages.length === 0 ? (
+              <StateNotice
+                variant="empty"
+                title="No inquiries received yet"
+                description="Submissions from the public Contact page appear here."
+              />
+            ) : (
+              messages.map((m) => (
+                <div
+                  key={m.id}
+                  className="flex flex-col justify-between gap-3 rounded-md border border-slate-200 p-4 sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant={m.status === "new" ? "amber" : "neutral"}>
+                        {m.status}
+                      </Badge>
+                      <span className="font-semibold text-navy-900">{m.sender_name}</span>
+                      <span className="text-xs text-slate-500">
+                        {m.contact_info} {m.organization ? `· ${m.organization}` : ""}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-slate-700">{m.message}</p>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void updateMessageStatus(m.id, "reviewed")}
+                      className="rounded border border-teal-700/30 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50"
+                    >
+                      Mark Reviewed
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void updateMessageStatus(m.id, "archived")}
+                      className="rounded border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      Archive
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
