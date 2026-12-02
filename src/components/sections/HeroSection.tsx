@@ -30,7 +30,7 @@ export function HeroSection({ settings }: HeroSectionProps) {
 
       <Container className="relative z-10 py-20 sm:py-24 lg:py-28">
         <div className="max-w-3xl">
-          <p className="inline-flex items-center rounded-full border border-teal-200/30 bg-white/10 px-3.5 py-1 text-xs font-medium tracking-wide text-teal-50">
+          <p className="inline-flex items-center rounded-full border border-accent-500/45 bg-navy-950/45 px-3.5 py-1 text-xs font-medium tracking-wide text-accent-400">
             {settings.heroEyebrow}
           </p>
 
@@ -38,7 +38,7 @@ export function HeroSection({ settings }: HeroSectionProps) {
             {settings.heroHeadline}
           </h1>
 
-          <p className="mt-4 text-base font-semibold tracking-wide text-teal-200 sm:text-lg">
+          <p className="mt-4 text-base font-semibold tracking-wide text-accent-500 sm:text-lg">
             “{settings.tagline}”
           </p>
 

@@ -3,11 +3,11 @@ import { Container } from "@/components/ui/Container";
 
 export function PartnerCallout() {
   return (
-    <section className="bg-navy-900 py-16 text-white sm:py-20">
+    <section className="border-t border-navy-800 bg-navy-900 py-16 text-white sm:py-20">
       <Container>
         <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-wider text-teal-200 uppercase">
+            <p className="text-xs font-semibold tracking-wider text-accent-500 uppercase">
               Schools, Educators &amp; Community Partners
             </p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">

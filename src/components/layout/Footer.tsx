@@ -17,7 +17,7 @@ export function Footer({ settings }: FooterProps) {
   const email = settings?.officialEmail ?? organizationInfo.email;
 
   return (
-    <footer className="border-t border-navy-800 bg-navy-900 text-slate-200">
+    <footer className="border-t-2 border-accent-500/70 bg-navy-900 text-slate-200">
       <Container className="py-12 sm:py-16">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">

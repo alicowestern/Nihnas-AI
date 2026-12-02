@@ -8,11 +8,11 @@ interface PageBannerProps {
 
 export function PageBanner({ eyebrow, title, description }: PageBannerProps) {
   return (
-    <section className="border-b border-navy-800 bg-navy-900 py-14 text-white sm:py-16">
+    <section className="border-b-2 border-accent-500/50 bg-navy-900 py-14 text-white sm:py-16">
       <Container>
         <div className="max-w-3xl">
           {eyebrow ? (
-            <p className="text-xs font-semibold tracking-wider text-teal-200 uppercase">
+            <p className="text-xs font-semibold tracking-wider text-accent-500 uppercase">
               {eyebrow}
             </p>
           ) : null}

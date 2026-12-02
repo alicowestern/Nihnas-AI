@@ -20,7 +20,8 @@ export function TeamSection({ members, showHeading = true }: TeamSectionProps) {
             <h2 className="text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl">
               Our Team
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-600">
+            <div aria-hidden="true" className="mx-auto mt-3 h-0.5 w-10 bg-accent-500" />
+            <p className="mt-3.5 text-base leading-relaxed text-slate-600">
               Meet the youth-led founding team guiding ንሕናስ AI in Mekelle and
               expanding across Tigray.
             </p>
@@ -41,7 +42,7 @@ export function TeamSection({ members, showHeading = true }: TeamSectionProps) {
                   key={member.id}
                   className="flex w-full flex-col items-center rounded-lg border border-slate-200 bg-white p-6 text-center sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.4rem)]"
                 >
-                  <div className="h-32 w-32 overflow-hidden rounded-full">
+                  <div className="h-32 w-32 overflow-hidden rounded-full ring-2 ring-accent-500/45 ring-offset-2">
                     {member.photoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
