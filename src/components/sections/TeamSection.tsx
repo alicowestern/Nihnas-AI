@@ -48,7 +48,7 @@ export function TeamSection({ members, showHeading = true }: TeamSectionProps) {
                       <img
                         src={member.photoUrl}
                         alt={`Portrait of ${member.fullName}`}
-                        className="h-32 w-32 rounded-full object-cover"
+                        className="h-32 w-32 rounded-full object-cover object-top"
                       />
                     ) : (
                       <ImagePlaceholder
