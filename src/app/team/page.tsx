@@ -19,10 +19,10 @@ export default async function TeamPage() {
       <PageBanner
         eyebrow="Founding Leadership"
         title="Our Team"
-        description="Meet the Mekelle University Software Engineering students and founding team leading ንሕናስ AI—supporting high-school students across Mekelle and Tigray."
+        description="Mekelle University Software Engineering students leading free AI literacy across Mekelle and Tigray."
       />
 
-      <TeamSection members={team} showHeading />
+      <TeamSection members={team} showHeading portraitSize="large" />
 
       <section className="border-t border-slate-200 bg-white py-14 sm:py-16">
         <Container>
