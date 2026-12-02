@@ -81,8 +81,16 @@ export function AdminShell({
 
   return (
     <div className="flex min-h-screen bg-slate-100">
+      {sidebarOpen ? (
+        <button
+          type="button"
+          aria-label="Close admin navigation"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-30 bg-navy-950/50 lg:hidden"
+        />
+      ) : null}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 border-r border-navy-800 bg-navy-900 text-slate-200 transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col overflow-y-auto border-r border-navy-800 bg-navy-900 text-slate-200 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -109,7 +117,7 @@ export function AdminShell({
           </div>
         </div>
 
-        <nav aria-label="Admin sections" className="space-y-1 p-3">
+        <nav aria-label="Admin sections" className="flex-1 space-y-1 p-3">
           {visibleLinks.map((link) => {
             const active =
               link.href === "/admin"
