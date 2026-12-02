@@ -20,16 +20,17 @@ async function AdminOverviewContent() {
     teamCount: 0,
     registrationsPending: 0,
     schoolsCount: 0,
-    certificatesCount: 0,
+    recognitionsCount: 0,
     unreadMessages: 0,
   };
 
   if (supabase) {
-    const [programsRes, eventsRes, announcementsRes, teamRes] = await Promise.all([
+    const [programsRes, eventsRes, announcementsRes, teamRes, recognitionsRes] = await Promise.all([
       supabase.from("programs").select("status"),
       supabase.from("events").select("status"),
       supabase.from("announcements").select("status"),
       supabase.from("team_members").select("status"),
+      supabase.from("school_recognitions").select("status"),
     ]);
 
     const allStatuses = [
@@ -37,6 +38,7 @@ async function AdminOverviewContent() {
       ...(eventsRes.data ?? []),
       ...(announcementsRes.data ?? []),
       ...(teamRes.data ?? []),
+      ...(recognitionsRes.data ?? []),
     ];
 
     counts.publishedPrograms = (programsRes.data ?? []).filter(
@@ -45,12 +47,15 @@ async function AdminOverviewContent() {
     counts.eventsTotal = (eventsRes.data ?? []).length;
     counts.announcementsTotal = (announcementsRes.data ?? []).length;
     counts.teamCount = (teamRes.data ?? []).filter((t) => t.status !== "archived").length;
+    counts.recognitionsCount = (recognitionsRes.data ?? []).filter(
+      (r) => r.status === "published"
+    ).length;
     counts.pendingReview = allStatuses.filter(
       (i) => i.status === "pending_review"
     ).length;
 
     if (canSeePrivate) {
-      const [regsRes, schoolsRes, certsRes, msgRes] = await Promise.all([
+      const [regsRes, schoolsRes, msgRes] = await Promise.all([
         supabase
           .from("event_registrations")
           .select("id", { count: "exact", head: true })
@@ -60,9 +65,6 @@ async function AdminOverviewContent() {
           .select("id", { count: "exact", head: true })
           .eq("is_archived", false),
         supabase
-          .from("certificates")
-          .select("id", { count: "exact", head: true }),
-        supabase
           .from("contact_messages")
           .select("id", { count: "exact", head: true })
           .eq("status", "new"),
@@ -70,7 +72,6 @@ async function AdminOverviewContent() {
 
       counts.registrationsPending = regsRes.count ?? 0;
       counts.schoolsCount = schoolsRes.count ?? 0;
-      counts.certificatesCount = certsRes.count ?? 0;
       counts.unreadMessages = msgRes.count ?? 0;
     }
   }
@@ -81,7 +82,7 @@ async function AdminOverviewContent() {
       adminEmail={admin.email}
       adminRole={admin.role}
       title="Dashboard Overview"
-      description="Manage public website content, school sessions, student registrations, certificates, and verified reports."
+      description="Manage public website content, school sessions, student registrations, school recognitions, and verified reports."
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-slate-200 bg-white p-5">
@@ -141,10 +142,10 @@ async function AdminOverviewContent() {
           </div>
           <div className="rounded-lg border border-teal-700/20 bg-white p-5">
             <p className="text-xs font-semibold text-teal-700 uppercase">
-              Certificates Recorded
+              Published Recognitions
             </p>
             <p className="mt-2 text-2xl font-bold text-navy-900">
-              {counts.certificatesCount}
+              {counts.recognitionsCount}
             </p>
           </div>
           <div className="rounded-lg border border-teal-700/20 bg-white p-5">

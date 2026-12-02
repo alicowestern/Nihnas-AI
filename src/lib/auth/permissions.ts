@@ -15,7 +15,7 @@ export type AdminCapability =
   | "publish_content"
   | "archive_or_delete_content"
   | "manage_registrations"
-  | "manage_certificates"
+  | "manage_private_records"
   | "manage_schools_reports"
   | "manage_contact_messages"
   | "view_audit_logs"
@@ -28,7 +28,7 @@ const ROLE_CAPABILITIES: Record<AdminRole, Set<AdminCapability>> = {
     "publish_content",
     "archive_or_delete_content",
     "manage_registrations",
-    "manage_certificates",
+    "manage_private_records",
     "manage_schools_reports",
     "manage_contact_messages",
     "view_audit_logs",
@@ -40,7 +40,7 @@ const ROLE_CAPABILITIES: Record<AdminRole, Set<AdminCapability>> = {
     "publish_content",
     "archive_or_delete_content",
     "manage_registrations",
-    "manage_certificates",
+    "manage_private_records",
     "manage_schools_reports",
     "manage_contact_messages",
     "view_audit_logs",

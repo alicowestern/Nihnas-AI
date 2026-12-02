@@ -395,70 +395,38 @@ CREATE TRIGGER trg_gallery_items_updated_at
   FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at();
 
 -- ----------------------------------------------------------------------------
--- 9. CERTIFICATES (PRIVATE FILE & METADATA, MINIMAL PUBLIC VERIFICATION RPC)
+-- 9. SCHOOL RECOGNITION & CERTIFICATES RECEIVED FROM SCHOOLS
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS public.certificates (
+CREATE TABLE IF NOT EXISTS public.school_recognitions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  certificate_number text NOT NULL UNIQUE,
-  recipient_name text NOT NULL,
-  certificate_title text NOT NULL,
-  program_or_event text NOT NULL,
-  issue_date date NOT NULL,
-  file_path text,
-  is_file_public boolean NOT NULL DEFAULT false,
-  is_revoked boolean NOT NULL DEFAULT false,
-  status public.content_status NOT NULL DEFAULT 'published',
-  issued_by uuid REFERENCES auth.users(id),
+  title text NOT NULL,
+  issuing_school_or_org text NOT NULL,
+  recognition_type text NOT NULL CHECK (
+    recognition_type IN (
+      'Certificate of Appreciation',
+      'Letter of Recognition',
+      'Award',
+      'Other'
+    )
+  ),
+  received_date date NOT NULL,
+  related_session_or_program text,
+  description text NOT NULL,
+  document_path text,
+  document_mime_type text,
+  display_order integer NOT NULL DEFAULT 1,
+  status public.content_status NOT NULL DEFAULT 'draft',
+  published_at timestamptz,
+  uploaded_by uuid REFERENCES auth.users(id),
+  updated_by uuid REFERENCES auth.users(id),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-DROP TRIGGER IF EXISTS trg_certificates_updated_at ON public.certificates;
-CREATE TRIGGER trg_certificates_updated_at
-  BEFORE UPDATE ON public.certificates
+DROP TRIGGER IF EXISTS trg_school_recognitions_updated_at ON public.school_recognitions;
+CREATE TRIGGER trg_school_recognitions_updated_at
+  BEFORE UPDATE ON public.school_recognitions
   FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at();
-
--- Public verification function returns ONLY minimum verification fields (no listing, no private file path unless explicitly public)
-CREATE OR REPLACE FUNCTION public.verify_certificate_by_number(p_certificate_number text)
-RETURNS TABLE (
-  valid boolean,
-  certificate_number text,
-  certificate_title text,
-  recipient_name text,
-  program_or_event text,
-  issue_date date,
-  status_label text,
-  public_file_path text
-)
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = public
-AS $$
-  SELECT
-    (c.status = 'published' AND c.is_revoked = false) AS valid,
-    c.certificate_number,
-    c.certificate_title,
-    c.recipient_name,
-    c.program_or_event,
-    c.issue_date,
-    CASE
-      WHEN c.is_revoked THEN 'Revoked'
-      WHEN c.status = 'published' THEN 'Valid'
-      ELSE 'Unavailable'
-    END AS status_label,
-    CASE
-      WHEN c.status = 'published' AND c.is_revoked = false AND c.is_file_public = true THEN c.file_path
-      ELSE NULL
-    END AS public_file_path
-  FROM public.certificates c
-  WHERE upper(trim(c.certificate_number)) = upper(trim(p_certificate_number))
-    AND c.status = 'published'
-  LIMIT 1;
-$$;
-
-REVOKE ALL ON FUNCTION public.verify_certificate_by_number(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.verify_certificate_by_number(text) TO anon, authenticated;
 
 -- ----------------------------------------------------------------------------
 -- 10. PARTNERS, SCHOOLS & ACTIVITY RECORDS, IMPACT REPORTS, CONTACT, AUDIT LOGS
@@ -614,6 +582,10 @@ DROP TRIGGER IF EXISTS trg_editor_workflow_gallery ON public.gallery_items;
 CREATE TRIGGER trg_editor_workflow_gallery BEFORE INSERT OR UPDATE ON public.gallery_items
   FOR EACH ROW EXECUTE FUNCTION public.enforce_editor_workflow();
 
+DROP TRIGGER IF EXISTS trg_editor_workflow_recognitions ON public.school_recognitions;
+CREATE TRIGGER trg_editor_workflow_recognitions BEFORE INSERT OR UPDATE ON public.school_recognitions
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_editor_workflow();
+
 -- ----------------------------------------------------------------------------
 -- 12. ROW LEVEL SECURITY (RLS) POLICIES
 -- ----------------------------------------------------------------------------
@@ -627,7 +599,7 @@ ALTER TABLE public.announcements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.team_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.resources ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.gallery_items ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.certificates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.school_recognitions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.partners ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.schools_activity_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.impact_metrics ENABLE ROW LEVEL SECURITY;
@@ -757,10 +729,19 @@ DROP POLICY IF EXISTS "registrations_admin_only" ON public.event_registrations;
 CREATE POLICY "registrations_admin_only" ON public.event_registrations
   FOR ALL USING (public.is_admin_or_founder()) WITH CHECK (public.is_admin_or_founder());
 
--- Certificates: strictly Founder + Administrator ONLY (public verifies via verify_certificate_by_number RPC)
-DROP POLICY IF EXISTS "certificates_admin_only" ON public.certificates;
-CREATE POLICY "certificates_admin_only" ON public.certificates
-  FOR ALL USING (public.is_admin_or_founder()) WITH CHECK (public.is_admin_or_founder());
+-- School recognitions: public reads ONLY published certificates/letters received from schools; active admins prepare drafts; Admin/Founder publish & delete
+DROP POLICY IF EXISTS "school_recognitions_read" ON public.school_recognitions;
+CREATE POLICY "school_recognitions_read" ON public.school_recognitions
+  FOR SELECT USING (status = 'published' OR public.is_active_admin());
+DROP POLICY IF EXISTS "school_recognitions_insert" ON public.school_recognitions;
+CREATE POLICY "school_recognitions_insert" ON public.school_recognitions
+  FOR INSERT WITH CHECK (public.is_active_admin());
+DROP POLICY IF EXISTS "school_recognitions_update" ON public.school_recognitions;
+CREATE POLICY "school_recognitions_update" ON public.school_recognitions
+  FOR UPDATE USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
+DROP POLICY IF EXISTS "school_recognitions_delete" ON public.school_recognitions;
+CREATE POLICY "school_recognitions_delete" ON public.school_recognitions
+  FOR DELETE USING (public.is_admin_or_founder());
 
 -- Schools, activity records & verified impact metrics: Founder + Administrator write; public reads ONLY verified published metrics
 DROP POLICY IF EXISTS "schools_records_admin_only" ON public.schools_activity_records;

@@ -17,7 +17,7 @@ interface ReportsResponse {
       waitlisted: number;
       rejected: number;
     };
-    certificatesIssued: number;
+    recognitionsReceived: number;
   };
   schools: Array<{
     id: string;
@@ -201,10 +201,10 @@ export function ReportsImpactClient() {
 
         <div className="rounded-lg border border-slate-200 bg-white p-5">
           <p className="text-xs font-semibold text-slate-500 uppercase">
-            Certificates Issued
+            School Recognitions
           </p>
           <p className="mt-2 text-2xl font-bold text-navy-900">
-            {data.summary.certificatesIssued}
+            {data.summary.recognitionsReceived}
           </p>
         </div>
       </div>

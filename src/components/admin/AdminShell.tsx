@@ -35,11 +35,7 @@ const ADMIN_NAV_LINKS: AdminNavLink[] = [
     visible: (r) => hasCapability(r, "manage_registrations"),
   },
   { label: "Team Profiles", href: "/admin/team", visible: () => true },
-  {
-    label: "Certificates",
-    href: "/admin/certificates",
-    visible: (r) => hasCapability(r, "manage_certificates"),
-  },
+  { label: "School Recognition", href: "/admin/recognition", visible: () => true },
   { label: "Resources", href: "/admin/resources", visible: () => true },
   { label: "Gallery", href: "/admin/gallery", visible: () => true },
   {

@@ -37,7 +37,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ messages: data ?? [] });
   }
 
-  const [schoolsRes, metricsRes, regsRes, certsRes] = await Promise.all([
+  const [schoolsRes, metricsRes, regsRes, recognitionsRes] = await Promise.all([
     supabase
       .from("schools_activity_records")
       .select("*")
@@ -50,8 +50,8 @@ export async function GET(request: Request) {
       .from("event_registrations")
       .select("submission_status"),
     supabase
-      .from("certificates")
-      .select("id, is_revoked, status"),
+      .from("school_recognitions")
+      .select("id, status"),
   ]);
 
   const schools = schoolsRes.data ?? [];
@@ -73,8 +73,8 @@ export async function GET(request: Request) {
     rejected: registrations.filter((r) => r.submission_status === "rejected").length,
   };
 
-  const certs = (certsRes.data ?? []).filter(
-    (c) => c.status === "published" && !c.is_revoked
+  const publishedRecognitions = (recognitionsRes.data ?? []).filter(
+    (r) => r.status === "published"
   );
 
   return NextResponse.json({
@@ -85,7 +85,7 @@ export async function GET(request: Request) {
       sessionsConducted: activeSchools.length,
       studentsReached: totalAttendance,
       registrations: regCounts,
-      certificatesIssued: certs.length,
+      recognitionsReceived: publishedRecognitions.length,
     },
   });
 }

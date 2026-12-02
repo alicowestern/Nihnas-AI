@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   }
 
   const bucket = bucketRaw === "private-records" ? "private-records" : "public-media";
-  if (bucket === "private-records" && !hasCapability(auth.admin.role, "manage_certificates")) {
+  if (bucket === "private-records" && !hasCapability(auth.admin.role, "manage_private_records")) {
     return NextResponse.json(
       { error: "Only Administrators or the Founder can upload private records." },
       { status: 403 }

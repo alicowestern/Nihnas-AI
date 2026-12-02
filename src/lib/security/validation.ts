@@ -110,13 +110,23 @@ export function buildRegistrationDedupeKey(params: {
   return `${normName}::${normSchool}::${contact}`;
 }
 
-export const certificateLookupSchema = z.object({
-  certificateNumber: z
-    .string()
-    .trim()
-    .min(6, "Certificate ID must be at least 6 characters.")
-    .max(64)
-    .regex(/^[A-Za-z0-9-]+$/, "Certificate ID may contain only letters, numbers, and hyphens."),
+export const adminRecognitionSchema = z.object({
+  id: z.string().uuid().optional(),
+  title: z.string().trim().min(3).max(180),
+  issuingSchoolOrOrg: z.string().trim().min(2).max(180),
+  recognitionType: z.enum([
+    "Certificate of Appreciation",
+    "Letter of Recognition",
+    "Award",
+    "Other",
+  ]),
+  receivedDate: z.string().trim().min(8).max(30),
+  relatedSessionOrProgram: z.string().trim().max(180).nullable().optional(),
+  description: z.string().trim().min(5).max(1200),
+  documentPath: z.string().trim().max(400).nullable().optional(),
+  documentMimeType: z.string().trim().max(100).nullable().optional(),
+  displayOrder: z.number().int().min(1).max(200).default(1),
+  status: contentStatusSchema.default("draft"),
 });
 
 // ---------------------------------------------------------------------------
@@ -222,24 +232,6 @@ export const adminGallerySchema = z.object({
   activityDate: z.string().trim().max(30).nullable().optional(),
   location: z.string().trim().max(160).nullable().optional(),
   status: contentStatusSchema.default("draft"),
-});
-
-export const adminCertificateSchema = z.object({
-  id: z.string().uuid().optional(),
-  certificateNumber: z
-    .string()
-    .trim()
-    .min(6)
-    .max(64)
-    .regex(/^[A-Za-z0-9-]+$/),
-  recipientName: z.string().trim().min(2).max(140),
-  certificateTitle: z.string().trim().min(3).max(180),
-  programOrEvent: z.string().trim().min(2).max(180),
-  issueDate: z.string().trim().min(8).max(30),
-  filePath: z.string().trim().max(400).nullable().optional(),
-  isFilePublic: z.boolean().default(false),
-  isRevoked: z.boolean().default(false),
-  status: contentStatusSchema.default("published"),
 });
 
 export const adminSchoolRecordSchema = z.object({
