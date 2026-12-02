@@ -9,17 +9,19 @@
   --ink-muted: #475569;
   --border-subtle: #e2e8f0;
 
-  --brand-navy-950: #071930;
-  --brand-navy-900: #0b2545;
-  --brand-navy-800: #13315c;
+  /* Derived from the official ንሕናስ AI emblem (#182633 navy + #DFB668 gold) paired with educational teal */
+  --brand-navy-950: #0f1a24;
+  --brand-navy-900: #182633;
+  --brand-navy-800: #223547;
   --brand-teal-800: #0d5c56;
   --brand-teal-700: #0f766e;
   --brand-teal-600: #14857c;
   --brand-teal-50: #f0fdfa;
-  --brand-accent-700: #b45309;
-  --brand-accent-600: #c8640a;
-  --brand-accent-500: #d97706;
-  --brand-accent-50: #fffbeb;
+  --brand-accent-700: #8f5c0c;
+  --brand-accent-600: #c8932e;
+  --brand-accent-500: #dfb668;
+  --brand-accent-400: #e8c57e;
+  --brand-accent-50: #fdf8ec;
 }
 
 @theme inline {
@@ -38,6 +40,7 @@
   --color-accent-700: var(--brand-accent-700);
   --color-accent-600: var(--brand-accent-600);
   --color-accent-500: var(--brand-accent-500);
+  --color-accent-400: var(--brand-accent-400);
   --color-accent-50: var(--brand-accent-50);
 
   --font-sans: "Plus Jakarta Sans", "Noto Sans Ethiopic", system-ui, -apple-system,

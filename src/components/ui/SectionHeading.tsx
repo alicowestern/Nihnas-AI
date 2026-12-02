@@ -25,8 +25,14 @@ export function SectionHeading({
       <h2 className="text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl">
         {title}
       </h2>
+      <div
+        aria-hidden="true"
+        className={`mt-3 h-0.5 w-10 bg-accent-500 ${
+          align === "center" ? "mx-auto" : ""
+        }`}
+      />
       {description ? (
-        <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">
+        <p className="mt-3.5 text-base leading-relaxed text-slate-600 sm:text-lg">
           {description}
         </p>
       ) : null}
