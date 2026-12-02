@@ -52,11 +52,11 @@ export function RegionalFocusSection({
           </div>
           <div className="mt-4">
             {verifiedMetrics.length === 0 ? (
-              <StateNotice
-                variant="empty"
-                title="No verified impact statistics published yet"
-                description="Impact statistics appear here only after school sessions are recorded and verified by an administrator. Targets above are never presented as completed results."
-              />
+            <StateNotice
+              variant="empty"
+              title="No verified impact statistics published yet"
+              description="Verified numbers appear here once school sessions are recorded and approved by an administrator."
+            />
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {verifiedMetrics.map((metric) => (

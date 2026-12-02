@@ -12,6 +12,7 @@ export interface LearningTheme {
   studentOutcomes: string[];
   takeaway: string;
   audience: string;
+  imageUrl: string;
 }
 
 export interface ActivityFormat {
@@ -51,16 +52,16 @@ export const organizationInfo = {
   subtitle: "AI Literacy & Digital Empowerment Initiative",
   location: "Mekelle, Tigray, Ethiopia",
   expansionNote:
-    "Starting with five high schools in Mekelle—prioritizing public schools first—and expanding gradually across Tigray as partnerships and capacity grow.",
+    "Starting in five Mekelle high schools (public schools first), then expanding across Tigray.",
   email: "contact@nihnas-ai.org",
   copyrightYear: "2026",
   educationalNotice:
-    "ንሕናስ AI is a youth-led, non-commercial educational initiative. All core student awareness and learning activities are free of charge.",
+    "Youth-led educational initiative—not a commercial AI company. All student activities are free.",
   socialChannels: [
-    { label: "Telegram", handle: "Student learning group & channel (Link editable in Admin)" },
-    { label: "TikTok", handle: "Short educational videos in local languages (Link editable in Admin)" },
-    { label: "Facebook", handle: "Community updates & educational posts (Link editable in Admin)" },
-    { label: "LinkedIn", handle: "Organizational & partner updates (Link editable in Admin)" },
+    { label: "Telegram", handle: "Student learning group & channel" },
+    { label: "TikTok", handle: "Short educational videos" },
+    { label: "Facebook", handle: "Community & school updates" },
+    { label: "LinkedIn", handle: "Partner & initiative updates" },
   ],
 } as const;
 
@@ -91,7 +92,7 @@ export const heroContent = {
   headline: "Helping High-School Students Understand and Use AI Responsibly.",
   sloganLine: "Born to Use AI. Ready to Shape the Future.",
   supportingText:
-    "ንሕናስ AI equips Grade 9–12 students (ages 14–18)—starting in Mekelle and growing across Tigray—with foundational AI literacy, smarter study tools, and safe online habits through free school sessions, short educational videos, and ongoing Telegram engagement.",
+    "Equipping Grade 9–12 students in Mekelle and across Tigray with practical AI literacy, digital study skills, and safe online habits—free of charge.",
   primaryCta: { label: "Explore Our Programs", href: "/programs" },
   secondaryCta: { label: "Upcoming Events", href: "/events" },
   tertiaryCta: { label: "Partner With Us", href: "/partnerships" },
@@ -99,111 +100,108 @@ export const heroContent = {
 
 export const visionAndMission = {
   vision:
-    "To create a generation of digitally empowered, AI-literate, and responsible young leaders who confidently navigate and shape the future of the digital era — transforming Tigray into a hub of informed, ethical, and innovative technology users.",
+    "To build a generation of digitally empowered, AI-literate, and responsible young leaders—transforming Tigray into a hub of informed, ethical technology users.",
   mission:
-    "To raise awareness and build practical understanding of Artificial Intelligence and digital literacy among high school students through interactive learning sessions, relatable storytelling, and continuous digital engagement.",
+    "To raise practical AI and digital literacy among high-school students through interactive school sessions, relatable storytelling, and continuous digital engagement.",
   generalObjective:
-    "To raise awareness and understanding of Artificial Intelligence (AI) and the digital era among high school students, empowering them to use technology responsibly, effectively, and ethically.",
+    "Empower Grade 9–12 students with accessible AI literacy so they use technology responsibly, effectively, and ethically.",
   specificObjectives: [
     {
-      title: "Promote AI Literacy for All High School Students",
+      title: "Promote AI Literacy",
       detail:
-        "Equip students with foundational knowledge of AI—what it is, how it works, and its impact on daily life—while fostering responsible use in academic and personal contexts.",
+        "Explain what AI is, how it works, and how to use it responsibly in school and daily life.",
     },
     {
-      title: "Bridge the Knowledge and Experience Gap",
+      title: "Bridge Knowledge & Experience",
       detail:
-        "Share real-life experiences as university students, focusing on communication, collaboration, critical thinking, and lessons learned to prepare high-schoolers for future academic and career success.",
+        "Share university student insights on critical thinking, communication, and academic readiness.",
     },
     {
-      title: "Provide Practical Guidance and Learning Pathways",
+      title: "Guide Learning Pathways",
       detail:
-        "Offer actionable roadmaps on digital skills, online learning platforms, productivity tools, time management, and ethical technology practices.",
+        "Provide clear roadmaps for online learning platforms, productivity tools, and ethical tech habits.",
     },
     {
-      title: "Ensure Continuous Digital Engagement",
+      title: "Sustain Digital Engagement",
       detail:
-        "Maintain active educational outreach through Telegram, TikTok, Facebook, and other student-accessible platforms for ongoing learning beyond campus visits.",
+        "Keep students learning beyond campus visits via Telegram, TikTok, and Facebook.",
     },
   ],
 };
 
 export const pilotPlanSummary = {
-  eyebrow: "Initial Pilot Plan & Timeline",
-  heading: "Starting With Five High Schools in Mekelle",
+  eyebrow: "Pilot Plan & Timeline",
+  heading: "Focused Start in Mekelle High Schools",
   description:
-    "Our pilot phase focuses on five secondary schools in Mekelle—prioritizing public schools first where access to technology guidance is often most limited—before expanding across Tigray.",
+    "Starting with five high schools in Mekelle—prioritizing public schools first—before expanding across Tigray.",
   items: [
     {
-      label: "Target Audience",
-      value: "Grade 9–12 (Ages 14–18)",
+      label: "Audience",
+      value: "Grade 9–12 (14–18)",
       detail: "Public and private high-school students, prioritizing public schools first.",
     },
     {
       label: "Pilot Scope",
       value: "5 Mekelle Schools",
-      detail: "Initial rollout in Mekelle before expanding to other towns and districts across Tigray.",
+      detail: "Initial cohort in Mekelle, expanding across Tigray as capacity grows.",
     },
     {
       label: "Session Format",
       value: "60–90 Minutes",
-      detail: "Interactive school-based awareness sessions with storytelling and local-language examples.",
+      detail: "Interactive sessions with local-language examples and storytelling.",
     },
     {
       label: "Pilot Target",
       value: "300–500 Students",
-      detail: "Estimated initial pilot reach (monitoring target, distinct from recorded results).",
+      detail: "Proposal estimate (target only, distinct from recorded results).",
     },
   ],
   timeline: [
     {
       period: "November 2026",
-      activities:
-        "Finalize presentations and learning materials; identify and contact target schools; coordinate with school administrations.",
-      expectedResult: "Materials prepared and school visits coordinated.",
+      activities: "Finalize learning materials and coordinate visits with five Mekelle schools.",
+      expectedResult: "Materials ready and school visits scheduled.",
     },
     {
       period: "December 2026",
-      activities:
-        "Deliver 60–90-minute AI awareness and digital literacy sessions in five Mekelle schools; collect pre/post questionnaires and feedback.",
-      expectedResult: "Five schools reached and feedback gathered to improve future sessions.",
+      activities: "Deliver 60–90-minute sessions across five schools and gather student feedback.",
+      expectedResult: "Five schools reached with pre/post insights.",
     },
     {
       period: "First Phase of 2027",
-      activities:
-        "Review pilot findings and announce the next regional implementation plan based on capacity and partnerships.",
-      expectedResult: "Follow-up expansion roadmap prepared for 2027.",
+      activities: "Review pilot feedback and launch the next expansion phase across Tigray.",
+      expectedResult: "2027 regional expansion plan announced.",
     },
   ],
   monitoringTargets: [
-    { area: "Reach", target: "At least 300–500 students participating during the pilot phase" },
-    { area: "Knowledge", target: "60%+ improvement in post-session questionnaire scores" },
-    { area: "Feedback", target: "80%+ positive student satisfaction and motivation feedback" },
-    { area: "Engagement", target: "Steady growth and active discussion in the Telegram group and social channels" },
+    { area: "Reach", target: "300–500 students participating in the pilot" },
+    { area: "Knowledge", target: "60%+ score improvement from pre- to post-session" },
+    { area: "Feedback", target: "80%+ positive student feedback" },
+    { area: "Engagement", target: "Active Telegram group and social channel participation" },
   ],
 };
 
 export const activityFormats: ActivityFormat[] = [
   {
     id: "school-sessions",
-    title: "School Visits & 60–90 Minute Awareness Sessions",
-    cadence: "Interactive on-campus presentations",
+    title: "Interactive School Sessions",
+    cadence: "60–90 minute campus workshops",
     description:
-      "Engaging 60–90-minute sessions in selected Mekelle high schools covering what AI is, why it matters, and how to use it responsibly—with live examples and relatable storytelling from university students.",
+      "On-campus sessions in Mekelle high schools explaining AI clearly through live examples and university student mentoring.",
   },
   {
     id: "short-videos",
-    title: "Short Educational Videos for Social Media",
-    cadence: "Local-language digital content",
+    title: "Short Educational Videos",
+    cadence: "Local-language explainers",
     description:
-      "Consistent short, engaging explainer videos in local languages covering AI basics, practical digital study tools, and online safety across Telegram, TikTok, and Facebook.",
+      "Bite-sized videos on AI basics, study tools, and digital safety shared on Telegram, TikTok, and Facebook.",
   },
   {
     id: "telegram-group",
-    title: "Dedicated Telegram Group for Students",
-    cadence: "Ongoing digital classroom & bulletin board",
+    title: "Student Telegram Community",
+    cadence: "Ongoing digital follow-up",
     description:
-      "A student follow-up community to share educational videos, useful learning tools, opportunities, Q&A support, and interactive challenges beyond classroom sessions.",
+      "A dedicated Telegram group sharing learning guides, tools, Q&A, and challenges beyond the classroom.",
   },
 ];
 
@@ -213,76 +211,73 @@ export const learningThemes: LearningTheme[] = [
     number: "Module 1",
     title: "Discovering Artificial Intelligence & the Digital Era",
     whyItMatters:
-      "Many students use AI tools daily without realizing it (TikTok recommendations, Google Translate, autocorrect). This module opens their eyes to how AI shapes their world.",
+      "Students use AI daily without realizing it—understanding it builds confidence instead of fear.",
     summary:
-      "Simple, relatable explanations of what AI really is—using everyday examples from voice assistants to medical diagnosis—while separating facts from fears.",
-    audience: "Grade 9–12 High-School Students",
+      "Plain-language explanations of what AI is, everyday examples, and balanced truths on future opportunities.",
+    audience: "Grade 9–12 Students",
     studentOutcomes: [
-      "What is AI really? Clear analogies contrasting AI as a digital helper vs. the human brain",
-      "Everyday AI in action: voice assistants, translation, recommendations, and healthcare",
-      "Myths vs. reality: balanced truths addressing fears like 'AI will take all jobs'",
-      "Why digital literacy equals future readiness in education, careers, and innovation",
+      "What AI really is—simple analogies comparing a digital helper vs. human judgment",
+      "Everyday AI in voice assistants, Google Translate, and recommendations",
+      "Myths vs. reality around AI and future careers",
+      "Why digital literacy drives academic and career readiness",
     ],
     takeaway:
-      "Students leave curious, less fearful, and motivated to see AI as an opportunity rather than a threat.",
+      "Students leave curious and motivated to view AI as a learning opportunity.",
+    imageUrl: "/Module%201.png",
   },
   {
     id: "module-2-smarter-learning",
     number: "Module 2",
     title: "Smarter Learning with AI & Prompt Engineering",
     whyItMatters:
-      "Students often lose time online. With the right skills, AI can become a study partner, coach, and creativity booster.",
+      "With the right habits, AI becomes a study partner and creativity booster rather than a shortcut.",
     summary:
-      "Hands-on guidance for using AI responsibly to summarize notes, practice languages, ask clear questions (prompting), and avoid passive copy-pasting.",
-    audience: "Grade 9–12 High-School Students",
+      "Practical skills for summarizing notes, asking clear questions (prompting), and avoiding passive copy-pasting.",
+    audience: "Grade 9–12 Students",
     studentOutcomes: [
-      "AI as a study buddy: summarizing notes, generating quiz questions, and practicing languages",
-      "Prompt engineering made simple: asking AI clearly like a teacher, not a casual chat",
-      "Boosting productivity: time management, brainstorming essays, coding basics, and career planning",
-      "Ethical use: why copy-pasting answers harms learning and how to use AI responsibly for growth",
+      "Using AI as a study buddy for note summaries, practice quizzes, and languages",
+      "Prompt engineering made simple—asking AI clearly like a teacher",
+      "Time management, essay brainstorming, and coding exploration",
+      "Academic integrity: why copy-pasting harms genuine learning",
     ],
     takeaway:
-      "Students gain practical study strategies for homework, projects, and personal learning goals.",
+      "Students gain practical study strategies for schoolwork and personal goals.",
+    imageUrl: "/Module%202.png",
   },
   {
     id: "module-3-digital-safety",
     number: "Module 3",
     title: "Digital Safety, Social Media & Smart Online Habits",
     whyItMatters:
-      "While AI offers opportunities, the digital world also brings scams, misinformation, and time-wasting traps. Students need practical digital survival skills.",
+      "Online scams and misinformation are common—students need practical digital survival skills.",
     summary:
-      "Essential online safety and media literacy training helping students protect their accounts, fact-check claims, and turn social platforms into learning spaces.",
-    audience: "Grade 9–12 High-School Students",
+      "Hands-on habits for protecting personal data, verifying online claims, and turning social apps into learning tools.",
+    audience: "Grade 9–12 Students",
     studentOutcomes: [
-      "Scam spotting: recognizing phishing messages, fake scholarships, and fraudulent job offers",
-      "Media literacy: distinguishing verified facts from fake news with fact-checking habits",
-      "Social media mastery: turning TikTok and Facebook from distractions into learning tools",
-      "Cyber hygiene 101: strong passwords, privacy settings, safe downloads, and personal data care",
+      "Spotting phishing, fake scholarships, and online scams",
+      "Fact-checking news and AI-generated content",
+      "Turning TikTok and Facebook into productive learning spaces",
+      "Cyber hygiene: strong passwords, privacy settings, and safe downloads",
     ],
     takeaway:
-      "Students leave confident, safe, and in control of their digital presence rather than controlled by it.",
+      "Students feel confident, safe, and in control of their digital presence.",
+    imageUrl: "/Module%203.png",
   },
 ];
 
-// Official Founding Team from Appendix A of the ንሕናስ AI Project Proposal (November 2026).
+// Official Founding Team from Appendix A — concise 2-line biographies.
 export const foundingTeam: TeamMember[] = [
   {
     id: "founder-alem-desta",
     fullName: "Alem Desta",
     roleTitle: "Founder, Initiative Lead & Presenter",
     shortBio:
-      "5th-year Software Engineering student at Mekelle University with over two years of NGO experience alongside software development and youth leadership. Previously served with the Danish Refugee Council and Solidarités International, completed a software development internship at INSA, and represents Mekelle University in the e-SHE Program's Youth Advisory Group.",
+      "5th-year Software Engineering student at Mekelle University with NGO, INSA internship, and youth leadership experience.",
     responsibilities: [
-      "Lead the team and oversee planning, strategy, and execution",
-      "Main speaker and presenter during school awareness events and videos",
-      "Manage relationships with schools, sponsors, and partners",
+      "Lead team strategy and school partnerships",
+      "Main speaker and presenter in school sessions",
     ],
-    skills: [
-      "Initiative Leadership",
-      "Software Engineering",
-      "Youth & NGO Mobilization",
-      "Public Speaking",
-    ],
+    skills: [],
     socialLinks: [
       {
         platform: "LinkedIn",
@@ -296,18 +291,12 @@ export const foundingTeam: TeamMember[] = [
     fullName: "Angesom Zeru",
     roleTitle: "Co-Founder, Researcher & Presenter",
     shortBio:
-      "5th-year Software Engineering student at Mekelle University with experience in AI research and technology development, including an internship at the Information Network Security Administration (INSA) contributing to AI research projects. Leads curriculum research and simplifies complex AI topics for high-school students.",
+      "5th-year Software Engineering student at Mekelle University with AI research at INSA, simplifying AI concepts for students.",
     responsibilities: [
-      "Research key topics in AI, digital skills, and secondary education",
-      "Prepare accurate, fact-based materials for speakers and content creation",
-      "Co-present in school workshops, events, and educational videos",
+      "Research AI and digital literacy curriculum",
+      "Co-present workshops and explainer videos",
     ],
-    skills: [
-      "AI Research",
-      "Software Engineering",
-      "Curriculum Research",
-      "Technical Presentation",
-    ],
+    skills: [],
     socialLinks: [
       {
         platform: "LinkedIn",
@@ -321,18 +310,12 @@ export const foundingTeam: TeamMember[] = [
     fullName: "Hlina G/hiwet",
     roleTitle: "Co-Founder & Content Creator",
     shortBio:
-      "5th-year Software Engineering student at Mekelle University with experience in UI/UX design and event organization within Mekelle University and beyond. Drives visual communication, social media content, and engaging digital learning materials for high-school students.",
+      "5th-year Software Engineering student at Mekelle University focused on UI/UX design, events, and visual learning content.",
     responsibilities: [
-      "Create, design, and manage short educational videos, posters, and stories",
-      "Manage publishing and engagement on Telegram, TikTok, Facebook, and LinkedIn",
-      "Collaborate with researchers and presenters on accessible learning visuals",
+      "Design educational videos, posters, and visuals",
+      "Manage Telegram, TikTok, Facebook, and LinkedIn",
     ],
-    skills: [
-      "UI/UX Design",
-      "Content Creation",
-      "Event Organization",
-      "Visual Communication",
-    ],
+    skills: [],
     socialLinks: [
       {
         platform: "LinkedIn",
@@ -346,61 +329,57 @@ export const foundingTeam: TeamMember[] = [
 export const teamRolesReference = [
   {
     role: "Initiative Lead, Speaker & Partnership Manager",
-    duties:
-      "Leads team strategy and execution, serves as main presenter during awareness sessions and videos, and manages school and partner relationships.",
+    duties: "Leads strategy, presents at awareness events, and coordinates school & partner relationships.",
   },
   {
     role: "Presenter",
-    duties:
-      "Co-presents in school sessions, workshops, and videos; supports student engagement and presentation delivery.",
+    duties: "Co-presents interactive school workshops and short educational videos.",
   },
   {
     role: "Content Creator",
-    duties:
-      "Designs and manages educational videos, posters, and social media engagement across Telegram, TikTok, Facebook, and LinkedIn.",
+    duties: "Creates educational videos and visuals for Telegram, TikTok, Facebook, and LinkedIn.",
   },
   {
     role: "Researcher",
-    duties:
-      "Researches AI, digital skills, and online safety topics to ensure all teaching materials are accurate, practical, and aligned with initiative goals.",
+    duties: "Prepares accurate, student-friendly AI, digital skills, and online safety materials.",
   },
 ];
 
 export const partnershipInterests: PartnershipInterest[] = [
   {
     id: "mekelle-high-schools",
-    title: "High Schools in Mekelle & Across Tigray",
+    title: "High Schools in Mekelle & Tigray",
     audience: "Public & Private Secondary Schools",
     description:
-      "Host free 60–90-minute AI literacy and digital awareness sessions for Grade 9–12 students, with an initial priority on reaching public high schools in Mekelle.",
+      "Host free 60–90-minute AI literacy sessions for Grade 9–12 students, prioritizing public schools first.",
     howToCollaborate: [
-      "Coordinate 60–90-minute sessions during club hours or school assemblies",
-      "Support pre- and post-session feedback questionnaires with students",
-      "Connect interested students to the follow-up Telegram learning community",
+      "Schedule 60–90-minute campus awareness sessions",
+      "Collect pre/post student feedback forms",
+      "Connect students to our follow-up Telegram group",
     ],
   },
   {
     id: "university-and-student-orgs",
-    title: "University Departments, Student Unions & Tech Communities",
+    title: "Universities, Unions & Tech Communities",
     audience: "Mekelle University & Youth Networks",
     description:
-      "Collaborate with university student unions, academic departments, and local technology groups to strengthen mentorship, educational materials, and sustainable outreach.",
+      "Collaborate with student unions, departments, and tech groups to mentor students and expand regional outreach.",
     howToCollaborate: [
-      "Support outreach coordination with partner schools across Tigray",
-      "Review educational modules and local-language learning videos",
-      "Facilitate volunteer presenters and student mentoring as the initiative grows",
+      "Support school outreach coordination across Tigray",
+      "Review modules and local-language video explainers",
+      "Mentor volunteer student presenters",
     ],
   },
   {
     id: "sponsors-and-development-partners",
-    title: "Sponsors, NGOs & In-Kind Educational Supporters",
-    audience: "Non-Commercial Supporters & Community Partners",
+    title: "Sponsors & Educational Supporters",
+    audience: "Non-Commercial & In-Kind Partners",
     description:
-      "Help cover essential operational costs—such as transportation to schools, printed takeaway materials, and communication—so student sessions stay 100% free.",
+      "Support printing of student guides and school-visit logistics so core student programs stay 100% free.",
     howToCollaborate: [
-      "Sponsor printing of student guides and workshop handouts",
-      "Support logistics for school visits in Mekelle and expansion across Tigray",
-      "Provide in-kind media, venue, or equipment support for student workshops",
+      "Sponsor printed student takeaway guides",
+      "Support transport for Mekelle and Tigray school visits",
+      "Provide venue, projector, or media support",
     ],
   },
 ];

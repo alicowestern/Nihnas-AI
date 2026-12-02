@@ -37,18 +37,18 @@ VALUES (
   ]'::jsonb,
   'Youth-Led Educational Initiative · Mekelle, Tigray',
   'Helping High-School Students Understand and Use AI Responsibly.',
-  'ንሕናስ AI equips Grade 9–12 students (ages 14–18)—starting in Mekelle and growing across Tigray—with foundational AI literacy, smarter study tools, and safe online habits through free school sessions, short educational videos, and ongoing Telegram engagement.',
+  'Equipping Grade 9–12 students in Mekelle and across Tigray with practical AI literacy, digital study skills, and safe online habits—free of charge.',
   '[
-    {"label": "Target Audience", "value": "Grade 9–12 (Ages 14–18)", "detail": "Public and private high-school students, prioritizing public schools first."},
-    {"label": "Pilot Scope", "value": "5 Mekelle Schools", "detail": "Initial rollout in Mekelle before expanding to other towns and districts across Tigray."},
-    {"label": "Session Format", "value": "60–90 Minutes", "detail": "Interactive school-based awareness sessions with storytelling and local-language examples."},
-    {"label": "Pilot Target", "value": "300–500 Students", "detail": "Estimated initial pilot reach (monitoring target, distinct from recorded results)."}
+    {"label": "Audience", "value": "Grade 9–12 (14–18)", "detail": "Public and private high-school students, prioritizing public schools first."},
+    {"label": "Pilot Scope", "value": "5 Mekelle Schools", "detail": "Initial cohort in Mekelle, expanding across Tigray as capacity grows."},
+    {"label": "Session Format", "value": "60–90 Minutes", "detail": "Interactive sessions with local-language examples and storytelling."},
+    {"label": "Pilot Target", "value": "300–500 Students", "detail": "Proposal estimate (target only, distinct from recorded results)."}
   ]'::jsonb
 )
 ON CONFLICT (id) DO NOTHING;
 
 -- Exact 3 Learning Modules from the Official Proposal
-INSERT INTO public.programs (slug, theme_label, title, summary, audience, outcomes, display_order, status, published_at)
+INSERT INTO public.programs (slug, theme_label, title, summary, audience, outcomes, image_path, display_order, status, published_at)
 VALUES
   (
     'module-1-discovering-ai',
@@ -57,6 +57,7 @@ VALUES
     'Simple, relatable explanations of what AI really is—using everyday examples from voice assistants to medical diagnosis—while separating facts from fears.',
     'Grade 9–12 High-School Students',
     '["What is AI really? Clear analogies contrasting AI as a digital helper vs. the human brain","Everyday AI in action: voice assistants, translation, recommendations, and healthcare","Myths vs. reality: balanced truths addressing fears like AI will take all jobs","Why digital literacy equals future readiness in education, careers, and innovation"]'::jsonb,
+    '/Module%201.png',
     1,
     'published',
     now()
@@ -68,6 +69,7 @@ VALUES
     'Hands-on guidance for using AI responsibly to summarize notes, practice languages, ask clear questions (prompting), and avoid passive copy-pasting.',
     'Grade 9–12 High-School Students',
     '["AI as a study buddy: summarizing notes, generating quiz questions, and practicing languages","Prompt engineering made simple: asking AI clearly like a teacher, not a casual chat","Boosting productivity: time management, brainstorming essays, coding basics, and career planning","Ethical use: why copy-pasting answers harms learning and how to use AI responsibly for growth"]'::jsonb,
+    '/Module%202.png',
     2,
     'published',
     now()
@@ -79,6 +81,7 @@ VALUES
     'Essential online safety and media literacy training helping students protect their accounts, fact-check claims, and turn social platforms into learning spaces.',
     'Grade 9–12 High-School Students',
     '["Scam spotting: recognizing phishing messages, fake scholarships, and fraudulent job offers","Media literacy: distinguishing verified facts from fake news with fact-checking habits","Social media mastery: turning TikTok and Facebook from distractions into learning tools","Cyber hygiene 101: strong passwords, privacy settings, safe downloads, and personal data care"]'::jsonb,
+    '/Module%203.png',
     3,
     'published',
     now()
@@ -101,27 +104,27 @@ FROM (
     (
       'Alem Desta',
       'Founder, Initiative Lead & Presenter',
-      '5th-year Software Engineering student at Mekelle University with over two years of NGO experience alongside software development and youth leadership. Previously served with the Danish Refugee Council and Solidarités International, completed a software development internship at INSA, and represents Mekelle University in the e-SHE Program''s Youth Advisory Group.',
+      '5th-year Software Engineering student at Mekelle University with NGO, INSA internship, and youth leadership experience.',
       '/Alem.png',
-      '["Initiative Leadership","Software Engineering","Youth & NGO Mobilization","Public Speaking"]'::jsonb,
+      '[]'::jsonb,
       '[{"platform":"LinkedIn","url":"https://www.linkedin.com/in/alem-desta/v"}]'::jsonb,
       1
     ),
     (
       'Angesom Zeru',
       'Co-Founder, Researcher & Presenter',
-      '5th-year Software Engineering student at Mekelle University with experience in AI research and technology development, including an internship at the Information Network Security Administration (INSA) contributing to AI research projects. Leads curriculum research and simplifies complex AI topics for high-school students.',
+      '5th-year Software Engineering student at Mekelle University with AI research at INSA, simplifying AI concepts for students.',
       '/Angesom.png',
-      '["AI Research","Software Engineering","Curriculum Research","Technical Presentation"]'::jsonb,
+      '[]'::jsonb,
       '[{"platform":"LinkedIn","url":"https://www.linkedin.com/in/angesom-zeru-179367397/"}]'::jsonb,
       2
     ),
     (
       'Hlina G/hiwet',
       'Co-Founder & Content Creator',
-      '5th-year Software Engineering student at Mekelle University with experience in UI/UX design and event organization within Mekelle University and beyond. Drives visual communication, social media content, and engaging digital learning materials for high-school students.',
+      '5th-year Software Engineering student at Mekelle University focused on UI/UX design, events, and visual learning content.',
       '/Hlina.png',
-      '["UI/UX Design","Content Creation","Event Organization","Visual Communication"]'::jsonb,
+      '[]'::jsonb,
       '[{"platform":"LinkedIn","url":"https://www.linkedin.com/in/hlna-marks/"}]'::jsonb,
       3
     )

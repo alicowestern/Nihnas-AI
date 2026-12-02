@@ -8,8 +8,8 @@ export function MissionSection() {
       <Container>
         <SectionHeading
           eyebrow="About the Initiative"
-          title="Practical AI Literacy & Digital Empowerment for Grade 9–12 Students"
-          description={`${organizationInfo.name} is an educational initiative—not a commercial AI company. Starting in Mekelle and growing across Tigray, we make AI understandable in accessible language while encouraging curiosity, critical thinking, creativity, and responsible use.`}
+          title="Free AI Literacy for Grade 9–12 Students"
+          description={`${organizationInfo.name} is a youth-led educational initiative in Mekelle and across Tigray—explaining AI clearly and encouraging critical thinking, creativity, and safe online habits.`}
         />
 
         <div className="mt-12 grid gap-8 border-t border-slate-200 pt-10 md:grid-cols-3">

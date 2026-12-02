@@ -14,8 +14,7 @@ export function PartnerCallout() {
               Bring a Free AI Literacy Session to Your School
             </h2>
             <p className="mt-3 text-base leading-relaxed text-slate-200">
-              High-school leaders, teachers, and youth supporters in Mekelle and across
-              Tigray can collaborate with ንሕናስ AI to host accessible student workshops.
+              Partner with ንሕናስ AI to host free Grade 9–12 sessions in Mekelle and across Tigray.
             </p>
           </div>
 
