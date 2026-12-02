@@ -90,7 +90,7 @@ export function Header({ logoUrl, orgName }: HeaderProps) {
                     : "text-slate-700 hover:text-navy-900"
                 }`}
               >
-                <span>More</span>
+                <span>Explore</span>
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 20 20"

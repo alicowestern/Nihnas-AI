@@ -78,7 +78,7 @@ async function AnnouncementDetailView({
                 <img
                   src={item.imageUrl}
                   alt={item.title}
-                  className="aspect-[16/9] w-full rounded-lg object-cover"
+                  className="aspect-[16/9] w-full rounded-lg bg-slate-100 object-contain"
                 />
               ) : (
                 <ImagePlaceholder

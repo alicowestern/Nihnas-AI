@@ -81,7 +81,7 @@ export function GalleryBrowser({ items }: GalleryBrowserProps) {
                 <img
                   src={item.mediaUrl}
                   alt={item.caption}
-                  className="aspect-[16/10] w-full rounded-lg object-cover"
+                  className="aspect-[16/10] w-full rounded-lg bg-slate-100 object-contain"
                 />
               ) : item.mediaType === "video" && item.mediaUrl ? (
                 <video

@@ -90,7 +90,7 @@ async function EventDetailView({
                 <img
                   src={event.bannerImageUrl}
                   alt={`${event.title} banner`}
-                  className="aspect-[16/9] w-full rounded-lg object-cover"
+                  className="aspect-[16/9] w-full rounded-lg bg-slate-100 object-contain"
                 />
               ) : (
                 <ImagePlaceholder

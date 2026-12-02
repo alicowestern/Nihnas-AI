@@ -88,7 +88,7 @@ export function RecognitionBrowser({ items }: RecognitionBrowserProps) {
                     <img
                       src={item.documentUrl}
                       alt={`${item.title} from ${item.issuingSchoolOrOrg}`}
-                      className="aspect-[4/3] w-full rounded-lg border border-slate-200 object-cover"
+                      className="aspect-[4/3] w-full rounded-lg border border-slate-200 bg-slate-100 object-contain"
                     />
                   ) : (
                     <ImagePlaceholder

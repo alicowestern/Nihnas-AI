@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { ImagePlaceholder } from "@/components/ui/ImagePlaceholder";
 import { StateNotice } from "@/components/ui/StateNotice";
-import { activityFormats, organizationInfo } from "@/data/siteContent";
+import { organizationInfo } from "@/data/siteContent";
 import { getPublishedPrograms } from "@/lib/data/publicQueries";
 
 export const metadata: Metadata = {
   title: "Programs",
-  description: `Explore the learning themes and free 60–90-minute high-school AI literacy programs by ${organizationInfo.name}.`,
+  description: `Explore free AI and digital skills learning by ${organizationInfo.name}.`,
 };
 
 export default async function ProgramsPage() {
@@ -19,127 +19,59 @@ export default async function ProgramsPage() {
 
   return (
     <>
-      <PageBanner
-        eyebrow="Free Educational Curriculum"
-        title="Programs & Three Core Modules"
-        description="Free 60–90-minute sessions for Grade 9–12 students starting in five Mekelle schools, supported by short educational videos and Telegram follow-up."
-      />
-
-      <section className="bg-white py-16 sm:py-20">
+      <PageBanner eyebrow="Free student learning" title="Learn AI. Use it thoughtfully." description="Interactive modules for high-school students in Mekelle and across Tigray." />
+      <section className="bg-white py-12 sm:py-16">
         <Container>
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-wider text-teal-700 uppercase">
-              Curriculum Focus
-            </p>
-            <h2 className="mt-2 text-2xl font-bold text-navy-900 sm:text-3xl">
-              Three Interactive Learning Modules
-            </h2>
-            <p className="mt-2 text-base text-slate-600">
-              Accessible AI education encouraging curiosity, critical thinking, and responsible use.
-            </p>
-          </div>
-
-          <div className="mt-10 space-y-10">
-            {programs.length === 0 ? (
-              <StateNotice
-                variant="empty"
-                title="No published programs yet"
-                description="Published programs managed through the admin dashboard will appear here."
-              />
-            ) : (
-              programs.map((theme) => (
-                <article
-                  key={theme.id}
-                  id={theme.slug}
-                  className="grid gap-8 rounded-lg border border-slate-200 bg-white p-6 sm:p-8 lg:grid-cols-12"
-                >
-                  <div className="lg:col-span-7">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Badge variant="teal">{theme.themeLabel}</Badge>
-                      <Badge variant="neutral">Free for students</Badge>
-                      <span className="text-xs text-slate-500">{theme.audience}</span>
-                    </div>
-
-                    <h3 className="mt-3 text-2xl font-bold text-navy-900">
-                      {theme.title}
-                    </h3>
-                    <p className="mt-3 text-base leading-relaxed text-slate-600">
-                      {theme.summary}
-                    </p>
-
-                    {theme.outcomes.length > 0 ? (
-                      <>
-                        <h4 className="mt-6 text-sm font-semibold text-navy-900">
-                          Key Learning Outcomes
-                        </h4>
-                        <ul className="mt-2.5 space-y-2 text-sm text-slate-700">
-                          {theme.outcomes.map((outcome) => (
-                            <li key={outcome} className="flex items-start gap-2.5">
-                              <span
-                                aria-hidden="true"
-                                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-700"
-                              />
-                              <span>{outcome}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    ) : null}
-                  </div>
-
-                  <div className="flex flex-col justify-between gap-4 lg:col-span-5">
-                    {theme.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={theme.imageUrl}
-                        alt={`${theme.themeLabel}: ${theme.title}`}
-                        className="aspect-video w-full rounded-lg border border-slate-200 object-cover"
-                      />
-                    ) : (
-                      <ImagePlaceholder
-                        label={`Program Photo Placeholder — ${theme.title}`}
-                        caption="Upload program image in Admin → Programs"
-                        aspectClass="aspect-video"
-                      />
-                    )}
-                    <div className="flex flex-wrap justify-start gap-3 lg:justify-end">
-                      <Button href="/resources" variant="outline" size="md">
-                        Related Resources
-                      </Button>
-                      <Button href="/partnerships" variant="secondary" size="md">
-                        Host at Your School
-                      </Button>
-                    </div>
-                  </div>
-                </article>
-              ))
-            )}
-          </div>
-
-          <div className="mt-16 border-t border-slate-200 pt-12">
-            <h2 className="text-2xl font-bold text-navy-900">Delivery Activities</h2>
-            <div className="mt-6 grid gap-6 md:grid-cols-3">
-              {activityFormats.map((activity) => (
-                <div
-                  key={activity.id}
-                  className="rounded-lg border border-slate-200 bg-slate-50 p-6"
-                >
-                  <p className="text-xs font-semibold text-teal-700 uppercase">
-                    {activity.cadence}
-                  </p>
-                  <h3 className="mt-2 text-lg font-semibold text-navy-900">
-                    {activity.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {activity.description}
-                  </p>
-                </div>
-              ))}
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.15em] text-teal-700">The curriculum</p>
+              <h2 className="mt-2 text-2xl font-bold text-navy-950 sm:text-3xl">A practical place to start.</h2>
             </div>
+            <p className="max-w-md text-sm leading-relaxed text-slate-600">Build understanding, study skills, and safer online habits through clear examples and guided activities.</p>
           </div>
+
+          <div className="space-y-5">
+            {programs.length === 0 ? (
+              <StateNotice variant="empty" title="Programs are coming soon" description="Check back for upcoming student learning opportunities." />
+            ) : programs.map((theme, index) => (
+              <article key={theme.id} id={theme.slug} className="grid overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white lg:grid-cols-12">
+                <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-7">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="teal">Module 0{index + 1}</Badge>
+                    <Badge variant="neutral">Free for students</Badge>
+                  </div>
+                  <h3 className="mt-4 text-2xl font-bold leading-tight text-navy-950">{theme.title}</h3>
+                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">{theme.summary}</p>
+                  {theme.outcomes.length > 0 ? (
+                    <div className="mt-5">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-teal-800">You’ll explore</h4>
+                      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {theme.outcomes.slice(0, 2).map((outcome) => (
+                          <li key={outcome} className="flex items-start gap-2 text-sm text-slate-700">
+                            <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-600" />
+                            <span>{outcome}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <Button href="/resources" variant="outline" size="md">Learning resources</Button>
+                    <Button href="/partnerships" variant="secondary" size="md">Host at your school</Button>
+                  </div>
+                </div>
+                <div className="flex min-h-56 items-center bg-navy-950 lg:col-span-5">
+                  {theme.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={theme.imageUrl} alt={`${theme.themeLabel}: ${theme.title}`} className="max-h-[540px] min-h-56 w-full object-contain" />
+                  ) : <ImagePlaceholder label={`Program image: ${theme.title}`} aspectClass="aspect-video h-full" />}
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="mt-6 text-center text-sm text-slate-500">Delivered through school sessions, short videos, and student community follow-up.</p>
         </Container>
       </section>
-
       <PartnerCallout />
     </>
   );

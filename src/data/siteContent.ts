@@ -66,16 +66,15 @@ export const organizationInfo = {
 } as const;
 
 export const primaryNavItems: NavItem[] = [
-  { label: "Home", href: "/" },
   { label: "About Us", href: "/about" },
   { label: "Programs", href: "/programs" },
   { label: "Events", href: "/events" },
-  { label: "Announcements", href: "/announcements" },
-  { label: "Our Team", href: "/team" },
+  { label: "Resources", href: "/resources" },
 ];
 
 export const secondaryNavItems: NavItem[] = [
-  { label: "Resources", href: "/resources" },
+  { label: "Announcements", href: "/announcements" },
+  { label: "Our Team", href: "/team" },
   { label: "Gallery", href: "/gallery" },
   { label: "Recognition", href: "/recognition" },
   { label: "Partnerships", href: "/partnerships" },
@@ -89,7 +88,7 @@ export const allPublicNavItems: NavItem[] = [
 
 export const heroContent = {
   eyebrow: "Youth-Led Educational Initiative · Mekelle, Tigray",
-  headline: "Helping High-School Students Understand and Use AI Responsibly.",
+  headline: "Understand AI. Shape what’s next.",
   sloganLine: "Born to Use AI. Ready to Shape the Future.",
   supportingText:
     "Equipping Grade 9–12 students in Mekelle and across Tigray with practical AI literacy, digital study skills, and safe online habits—free of charge.",

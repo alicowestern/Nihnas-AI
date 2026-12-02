@@ -47,13 +47,30 @@
     "Segoe UI", Roboto, sans-serif;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   background-color: var(--surface-page);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   line-height: 1.6;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand-accent-500) 48%, white);
+  color: var(--brand-navy-950);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-teal-600);
+  outline-offset: 3px;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
