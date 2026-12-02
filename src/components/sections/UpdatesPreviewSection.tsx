@@ -17,6 +17,10 @@ export function UpdatesPreviewSection({
   const latestAnnouncements = announcements.slice(0, 2);
   const upcomingEvents = events.slice(0, 2);
 
+  if (latestAnnouncements.length === 0 && upcomingEvents.length === 0) {
+    return null;
+  }
+
   return (
     <section className="bg-white py-16 sm:py-20">
       <Container>

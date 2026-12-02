@@ -18,22 +18,22 @@ export function ProgramsPreview({ programs }: ProgramsPreviewProps) {
         <div className="grid items-start gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <SectionHeading
-              eyebrow="Programs & Learning Themes"
-              title="Three Core Themes Built for Secondary Students"
-              description="Our 60–90-minute interactive school sessions, short educational videos, and digital follow-up guides focus on practical AI literacy—offered free to students."
+              eyebrow="Programs & Curriculum"
+              title="Three Core Learning Modules Built for High-School Students"
+              description="Our 60–90-minute interactive school sessions, short educational videos, and Telegram follow-up community cover three practical modules—offered free to students."
             />
 
             <div className="mt-8">
               <ImagePlaceholder
-                label="Initiative Photo Placeholder — High-school AI literacy workshop in Mekelle"
-                caption="Upload genuine session photos in Admin → Gallery / Pages"
+                label="School Awareness Session Photo Placeholder — Mekelle High School"
+                caption="Upload genuine session photos in Admin → Gallery"
                 aspectClass="aspect-[4/3]"
               />
             </div>
 
             <div className="mt-6">
               <Button href="/programs" variant="secondary" size="md">
-                Explore All Programs
+                Explore All Modules
               </Button>
             </div>
           </div>

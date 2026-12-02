@@ -21,8 +21,8 @@ export default async function ProgramsPage() {
     <>
       <PageBanner
         eyebrow="Free Educational Curriculum"
-        title="Programs & Three Core Learning Themes"
-        description="Built for Grade 9–12 students starting in five Mekelle high schools (60–90-minute sessions, estimated 300–500 pilot students), supported by short educational videos and digital follow-up."
+        title="Programs & Three Core Learning Modules"
+        description="Built for Grade 9–12 students starting in five Mekelle high schools (60–90-minute sessions, 300–500 estimated pilot students), supported by short educational videos and our student Telegram group."
       />
 
       <section className="bg-white py-16 sm:py-20">
@@ -32,7 +32,7 @@ export default async function ProgramsPage() {
               Curriculum Focus
             </p>
             <h2 className="mt-2 text-2xl font-bold text-navy-900 sm:text-3xl">
-              Learning Themes &amp; Workshops
+              Three Interactive Learning Modules
             </h2>
             <p className="mt-3 text-base text-slate-600">
               Every session explains AI in accessible language and encourages curiosity,

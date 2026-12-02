@@ -2,6 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 import {
+  foundingTeam,
   heroContent,
   learningThemes,
   organizationInfo,
@@ -135,6 +136,18 @@ export interface PublicVerifiedMetric {
   notes: string | null;
 }
 
+export interface PublicRecognition {
+  id: string;
+  title: string;
+  issuingSchoolOrOrg: string;
+  recognitionType: string;
+  receivedDate: string;
+  relatedSessionOrProgram: string | null;
+  description: string;
+  documentUrl: string | null;
+  documentMimeType: string | null;
+}
+
 function getDefaultSettings(isDatabaseConnected: boolean): PublicSiteSettings {
   return {
     organizationName: organizationInfo.name,
@@ -145,7 +158,10 @@ function getDefaultSettings(isDatabaseConnected: boolean): PublicSiteSettings {
     educationalNotice: organizationInfo.educationalNotice,
     officialEmail: organizationInfo.email,
     officialPhone: null,
-    socialLinks: [],
+    socialLinks: organizationInfo.socialChannels.map((c) => ({
+      label: c.label,
+      url: "",
+    })),
     logoUrl: "/logo.png",
     heroEyebrow: heroContent.eyebrow,
     heroHeadline: heroContent.headline,
@@ -391,7 +407,17 @@ export async function getPublishedTeamProfiles(): Promise<PublicTeamProfile[]> {
   cacheTag("public-site", "team");
 
   const supabase = createSupabasePublicClient();
-  if (!supabase) return [];
+  if (!supabase) {
+    return foundingTeam.map((m) => ({
+      id: m.id,
+      fullName: m.fullName,
+      roleTitle: m.roleTitle,
+      shortBio: m.shortBio,
+      photoUrl: m.photoUrl,
+      skills: m.skills,
+      socialLinks: m.socialLinks,
+    }));
+  }
 
   const { data, error } = await supabase
     .from("team_members")
@@ -402,15 +428,23 @@ export async function getPublishedTeamProfiles(): Promise<PublicTeamProfile[]> {
 
   if (error || !data) return [];
 
-  return data.map((row) => ({
-    id: row.id,
-    fullName: row.full_name,
-    roleTitle: row.role_title,
-    shortBio: row.short_bio,
-    photoUrl: getPublicStorageUrl("public-media", row.photo_path),
-    skills: Array.isArray(row.skills) ? row.skills : [],
-    socialLinks: Array.isArray(row.social_links) ? row.social_links : [],
-  }));
+  return data.map((row) => {
+    const fallbackMember = foundingTeam.find(
+      (f) => f.fullName.toLowerCase() === String(row.full_name).toLowerCase()
+    );
+    return {
+      id: row.id,
+      fullName: row.full_name,
+      roleTitle: row.role_title,
+      shortBio: row.short_bio,
+      photoUrl:
+        getPublicStorageUrl("public-media", row.photo_path) ??
+        fallbackMember?.photoUrl ??
+        null,
+      skills: Array.isArray(row.skills) ? row.skills : [],
+      socialLinks: Array.isArray(row.social_links) ? row.social_links : [],
+    };
+  });
 }
 
 export async function getPublishedResources(): Promise<PublicResource[]> {
@@ -518,5 +552,34 @@ export async function getVerifiedImpactMetrics(): Promise<PublicVerifiedMetric[]
     recordedValue: row.recorded_value,
     targetValue: row.target_value,
     notes: row.notes,
+  }));
+}
+
+export async function getPublishedRecognitions(): Promise<PublicRecognition[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("public-site", "recognitions");
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("school_recognitions")
+    .select("*")
+    .eq("status", "published")
+    .order("received_date", { ascending: false });
+
+  if (error || !data) return [];
+
+  return data.map((row) => ({
+    id: row.id,
+    title: row.title,
+    issuingSchoolOrOrg: row.issuing_school_or_org,
+    recognitionType: row.recognition_type,
+    receivedDate: row.received_date,
+    relatedSessionOrProgram: row.related_session_or_program,
+    description: row.description,
+    documentUrl: getPublicStorageUrl("public-media", row.document_path),
+    documentMimeType: row.document_mime_type,
   }));
 }

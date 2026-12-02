@@ -62,13 +62,6 @@ export function HeroSection({ settings }: HeroSectionProps) {
             {settings.educationalNotice}
           </p>
         </div>
-
-        {!settings.heroImageUrl ? (
-          <div className="mt-10 inline-flex items-center gap-2 rounded-md border border-dashed border-white/30 bg-navy-950/50 px-3 py-1.5 text-xs text-slate-200">
-            <span className="font-semibold text-teal-200">Hero Photo Slot:</span>
-            <span>{heroContent.imagePlaceholderLabel}</span>
-          </div>
-        ) : null}
       </Container>
     </section>
   );

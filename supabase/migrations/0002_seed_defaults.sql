@@ -1,10 +1,7 @@
 -- ============================================================================
--- ንሕናስ AI — Default Seed Data (Safe, Non-Fabricated Proposal Content)
+-- ንሕናስ AI — Default Seed Data (Aligned with Official Project Proposal)
 -- ============================================================================
 -- Run AFTER 0001_initial_schema.sql.
--- Note: Events, announcements, team profiles, resources, and gallery items are
--- seeded as 'draft' so no unconfirmed placeholders appear publicly until
--- reviewed and published by an administrator.
 
 INSERT INTO public.site_settings (
   id,
@@ -28,64 +25,110 @@ VALUES (
   'Born to Use AI. Ready to Shape the Future.',
   'AI Literacy & Digital Empowerment Initiative',
   'Mekelle, Tigray, Ethiopia',
-  'Starting with high schools in Mekelle and expanding across Tigray as capacity and partnerships grow.',
-  'ንሕናስ AI is a youth-led, non-commercial educational initiative. Core student awareness activities are free.',
+  'Starting with five high schools in Mekelle—prioritizing public schools first—and expanding gradually across Tigray as partnerships and capacity grow.',
+  'ንሕናስ AI is a youth-led, non-commercial educational initiative. All core student awareness and learning activities are free of charge.',
   'contact@nihnas-ai.org',
   NULL,
   '[
-    {"label": "Telegram Channel", "url": ""},
-    {"label": "YouTube (Short Videos)", "url": ""},
+    {"label": "Telegram", "url": ""},
+    {"label": "TikTok", "url": ""},
+    {"label": "Facebook", "url": ""},
     {"label": "LinkedIn", "url": ""}
   ]'::jsonb,
   'Youth-Led Educational Initiative · Mekelle, Tigray',
   'Helping High-School Students Understand and Use AI Responsibly.',
-  'ንሕናስ AI empowers Grade 9–12 students—starting in Mekelle and growing across Tigray—with practical AI literacy, digital learning skills, and smart online habits through free, interactive school sessions.',
+  'ንሕናስ AI equips Grade 9–12 students (ages 14–18)—starting in Mekelle and growing across Tigray—with foundational AI literacy, smarter study tools, and safe online habits through free school sessions, short educational videos, and ongoing Telegram engagement.',
   '[
-    {"label": "Target Audience", "value": "Grade 9–12 Students", "detail": "Designed specifically for secondary school learners, explained in accessible language."},
-    {"label": "Pilot Scope", "value": "5 Schools in Mekelle", "detail": "Proposed initial cohort across five secondary schools, expanding across Tigray as capacity grows."},
-    {"label": "Session Format", "value": "60–90 Minutes", "detail": "Interactive school-based awareness sessions plus short educational videos and digital follow-up."},
-    {"label": "Pilot Estimate", "value": "300–500 Students", "detail": "Proposal estimate for initial pilot participation (not yet a completed achievement)."}
+    {"label": "Target Audience", "value": "Grade 9–12 (Ages 14–18)", "detail": "Public and private high-school students, prioritizing public schools first."},
+    {"label": "Pilot Scope", "value": "5 Mekelle Schools", "detail": "Initial rollout in Mekelle before expanding to other towns and districts across Tigray."},
+    {"label": "Session Format", "value": "60–90 Minutes", "detail": "Interactive school-based awareness sessions with storytelling and local-language examples."},
+    {"label": "Pilot Target", "value": "300–500 Students", "detail": "Estimated initial pilot reach (monitoring target, distinct from recorded results)."}
   ]'::jsonb
 )
 ON CONFLICT (id) DO NOTHING;
 
--- Core Learning Themes (Programs) published from the approved proposal
+-- Exact 3 Learning Modules from the Official Proposal
 INSERT INTO public.programs (slug, theme_label, title, summary, audience, outcomes, display_order, status, published_at)
 VALUES
   (
-    'discovering-ai-and-the-digital-era',
-    'Theme 01',
-    'Discovering AI and the Digital Era',
-    'Demystifying artificial intelligence in plain, accessible language so students understand what AI is, where it shows up in everyday technology, and how human judgment stays central.',
+    'module-1-discovering-ai',
+    'Module 1',
+    'Discovering Artificial Intelligence & the Digital Era',
+    'Simple, relatable explanations of what AI really is—using everyday examples from voice assistants to medical diagnosis—while separating facts from fears.',
     'Grade 9–12 High-School Students',
-    '["Understand foundational AI concepts without intimidating technical jargon","Separate real capabilities of AI systems from hype and misconceptions","Explore how digital literacy supports future study and career pathways"]'::jsonb,
+    '["What is AI really? Clear analogies contrasting AI as a digital helper vs. the human brain","Everyday AI in action: voice assistants, translation, recommendations, and healthcare","Myths vs. reality: balanced truths addressing fears like AI will take all jobs","Why digital literacy equals future readiness in education, careers, and innovation"]'::jsonb,
     1,
     'published',
     now()
   ),
   (
-    'smarter-learning-with-ai-and-prompt-engineering',
-    'Theme 02',
-    'Smarter Learning with AI and Prompt Engineering',
-    'Practical guidance on using AI and digital study tools thoughtfully—asking clearer questions (prompting), checking outputs critically, and strengthening independent learning rather than copying.',
+    'module-2-smarter-learning',
+    'Module 2',
+    'Smarter Learning with AI & Prompt Engineering',
+    'Hands-on guidance for using AI responsibly to summarize notes, practice languages, ask clear questions (prompting), and avoid passive copy-pasting.',
     'Grade 9–12 High-School Students',
-    '["Write clear, structured prompts for study support, summaries, and concept explanations","Verify answers against textbooks and classroom instruction instead of trusting blindly","Use digital tools to foster creativity, problem-solving, and academic integrity"]'::jsonb,
+    '["AI as a study buddy: summarizing notes, generating quiz questions, and practicing languages","Prompt engineering made simple: asking AI clearly like a teacher, not a casual chat","Boosting productivity: time management, brainstorming essays, coding basics, and career planning","Ethical use: why copy-pasting answers harms learning and how to use AI responsibly for growth"]'::jsonb,
     2,
     'published',
     now()
   ),
   (
-    'digital-safety-social-media-and-smart-online-habits',
-    'Theme 03',
-    'Digital Safety, Social Media, and Smart Online Habits',
-    'Building practical awareness around online privacy, misinformation, social media algorithms, respectful digital citizenship, and healthy technology balance.',
-    'Grade 9–12 High-School Students & Clubs',
-    '["Protect personal data, passwords, and digital identity online","Spot manipulated media, scams, and unreliable claims on social platforms","Develop intentional, productive, and responsible daily online habits"]'::jsonb,
+    'module-3-digital-safety',
+    'Module 3',
+    'Digital Safety, Social Media & Smart Online Habits',
+    'Essential online safety and media literacy training helping students protect their accounts, fact-check claims, and turn social platforms into learning spaces.',
+    'Grade 9–12 High-School Students',
+    '["Scam spotting: recognizing phishing messages, fake scholarships, and fraudulent job offers","Media literacy: distinguishing verified facts from fake news with fact-checking habits","Social media mastery: turning TikTok and Facebook from distractions into learning tools","Cyber hygiene 101: strong passwords, privacy settings, safe downloads, and personal data care"]'::jsonb,
     3,
     'published',
     now()
   )
 ON CONFLICT (slug) DO NOTHING;
+
+-- Founding Team Profiles from Appendix A of the Project Proposal
+INSERT INTO public.team_members (full_name, role_title, short_bio, photo_path, skills, social_links, display_order, status)
+SELECT
+  v.full_name,
+  v.role_title,
+  v.short_bio,
+  v.photo_path,
+  v.skills,
+  v.social_links,
+  v.display_order,
+  'published'::public.content_status
+FROM (
+  VALUES
+    (
+      'Alem Desta',
+      'Founder, Initiative Lead & Presenter',
+      '5th-year Software Engineering student at Mekelle University with over two years of NGO experience alongside software development and youth leadership. Previously served with the Danish Refugee Council and Solidarités International, completed a software development internship at INSA, and represents Mekelle University in the e-SHE Program''s Youth Advisory Group.',
+      '/Alem.png',
+      '["Initiative Leadership","Software Engineering","Youth & NGO Mobilization","Public Speaking"]'::jsonb,
+      '[{"platform":"LinkedIn","url":"https://www.linkedin.com/in/alem-desta/v"}]'::jsonb,
+      1
+    ),
+    (
+      'Angesom Zeru',
+      'Co-Founder, Researcher & Presenter',
+      '5th-year Software Engineering student at Mekelle University with experience in AI research and technology development, including an internship at the Information Network Security Administration (INSA) contributing to AI research projects. Leads curriculum research and simplifies complex AI topics for high-school students.',
+      '/Angesom.png',
+      '["AI Research","Software Engineering","Curriculum Research","Technical Presentation"]'::jsonb,
+      '[{"platform":"LinkedIn","url":"https://www.linkedin.com/in/angesom-zeru-179367397/"}]'::jsonb,
+      2
+    ),
+    (
+      'Hlina G/hiwet',
+      'Co-Founder & Content Creator',
+      '5th-year Software Engineering student at Mekelle University with experience in UI/UX design and event organization within Mekelle University and beyond. Drives visual communication, social media content, and engaging digital learning materials for high-school students.',
+      '/Hlina.png',
+      '["UI/UX Design","Content Creation","Event Organization","Visual Communication"]'::jsonb,
+      '[{"platform":"LinkedIn","url":"https://www.linkedin.com/in/hlna-marks/"}]'::jsonb,
+      3
+    )
+) AS v(full_name, role_title, short_bio, photo_path, skills, social_links, display_order)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.team_members tm WHERE tm.full_name = v.full_name
+);
 
 -- Editable website page summaries (published defaults)
 INSERT INTO public.site_pages (slug, title, eyebrow, summary, body_sections, status, published_at)
@@ -94,10 +137,10 @@ VALUES
     'about',
     'Who We Are at ንሕናስ AI',
     'About Us',
-    'A youth-led AI Literacy & Digital Empowerment Initiative in Tigray, Ethiopia—helping high-school students understand AI, learn with digital tools, and build responsible online habits.',
+    'A youth-led AI Literacy & Digital Empowerment Initiative founded by Mekelle University Software Engineering students—helping high-school students in Tigray understand AI, use digital tools effectively, and build safe online habits.',
     '[
-      {"heading": "An Educational Initiative—Not a Commercial AI Company", "body": "ንሕናስ AI exists to give Grade 9–12 high-school students clear, accessible guidance on artificial intelligence and everyday technology. We explain AI in plain language while encouraging curiosity, critical thinking, creativity, and responsible use."},
-      {"heading": "Initial Focus and Regional Vision", "body": "Our initial focus begins with secondary schools in Mekelle, with plans to expand across other parts of Tigray as team capacity and school partnerships grow. Core student awareness activities are free."}
+      {"heading": "Background & Rationale", "body": "In Tigray, conflict, educational disruption, limited resources, and unequal access to digital infrastructure have created challenges for students seeking to engage with emerging technologies. As Mekelle University students who experienced these challenges firsthand, the founding team shares knowledge and practical guidance with Grade 9–12 students."},
+      {"heading": "Vision & Mission", "body": "Our vision is to create a generation of digitally empowered, AI-literate, and responsible young leaders who confidently navigate and shape the future of the digital era — transforming Tigray into a hub of informed, ethical, and innovative technology users."}
     ]'::jsonb,
     'published',
     now()

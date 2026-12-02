@@ -12,8 +12,8 @@ async function AdminTeamContent() {
       adminName={admin.fullName}
       adminEmail={admin.email}
       adminRole={admin.role}
-      title="Public Team Profiles"
-      description="Manage up to five founding team profiles (circular portraits, short biographies, skills, and optional professional links)."
+      title="Public Team Profiles & Roles"
+      description="Track and manage up to five founding/team profiles and proposal roles (Initiative Lead & Partnership Manager, Presenter, Content Creator, Researcher)."
     >
       <ContentCrudClient entity="team" adminRole={admin.role} />
     </AdminShell>
