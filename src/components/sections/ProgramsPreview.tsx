@@ -19,8 +19,8 @@ export function ProgramsPreview({ programs }: ProgramsPreviewProps) {
           <div className="lg:col-span-5">
             <SectionHeading
               eyebrow="Programs & Curriculum"
-              title="Three Core Learning Modules Built for High-School Students"
-              description="Our 60–90-minute interactive school sessions, short educational videos, and Telegram follow-up community cover three practical modules—offered free to students."
+              title="Three Core Modules for High-School Students"
+              description="Free 60–90-minute school sessions, short educational videos, and a student Telegram group covering three practical modules."
             />
 
             <div className="mt-8">
@@ -49,26 +49,38 @@ export function ProgramsPreview({ programs }: ProgramsPreviewProps) {
               programs.map((theme) => (
                 <article
                   key={theme.id}
-                  className="rounded-lg border border-slate-200 bg-white p-6"
+                  className="grid items-center gap-5 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-12"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge variant="teal">{theme.themeLabel}</Badge>
-                    <span className="text-xs font-medium text-slate-500">
-                      {theme.audience}
-                    </span>
+                  {theme.imageUrl ? (
+                    <div className="sm:col-span-5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={theme.imageUrl}
+                        alt={`${theme.themeLabel}: ${theme.title}`}
+                        className="aspect-video w-full rounded-md border border-slate-200 object-cover"
+                      />
+                    </div>
+                  ) : null}
+                  <div className={theme.imageUrl ? "sm:col-span-7" : "sm:col-span-12"}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Badge variant="teal">{theme.themeLabel}</Badge>
+                      <span className="text-xs font-medium text-slate-500">
+                        {theme.audience}
+                      </span>
+                    </div>
+                    <h3 className="mt-2.5 text-lg font-semibold text-navy-900">
+                      {theme.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                      {theme.summary}
+                    </p>
+                    <Link
+                      href={`/programs#${theme.slug}`}
+                      className="mt-3 inline-flex items-center text-sm font-semibold text-teal-700 hover:text-teal-800"
+                    >
+                      See learning outcomes →
+                    </Link>
                   </div>
-                  <h3 className="mt-3 text-lg font-semibold text-navy-900">
-                    {theme.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {theme.summary}
-                  </p>
-                  <Link
-                    href={`/programs#${theme.slug}`}
-                    className="mt-4 inline-flex items-center text-sm font-semibold text-teal-700 hover:text-teal-800"
-                  >
-                    See learning outcomes →
-                  </Link>
                 </article>
               ))
             )}

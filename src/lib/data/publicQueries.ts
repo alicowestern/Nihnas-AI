@@ -227,7 +227,7 @@ export async function getPublishedPrograms(): Promise<PublicProgram[]> {
       summary: t.summary,
       audience: t.audience,
       outcomes: t.studentOutcomes,
-      imageUrl: null,
+      imageUrl: t.imageUrl,
     }));
   }
 
@@ -239,16 +239,26 @@ export async function getPublishedPrograms(): Promise<PublicProgram[]> {
 
   if (error || !data) return [];
 
-  return data.map((row) => ({
-    id: row.id,
-    slug: row.slug,
-    themeLabel: row.theme_label,
-    title: row.title,
-    summary: row.summary,
-    audience: row.audience,
-    outcomes: Array.isArray(row.outcomes) ? row.outcomes : [],
-    imageUrl: getPublicStorageUrl("public-media", row.image_path),
-  }));
+  return data.map((row) => {
+    const fallbackTheme = learningThemes.find(
+      (t) =>
+        t.id === row.slug ||
+        t.number.toLowerCase() === String(row.theme_label).toLowerCase()
+    );
+    return {
+      id: row.id,
+      slug: row.slug,
+      themeLabel: row.theme_label,
+      title: row.title,
+      summary: row.summary,
+      audience: row.audience,
+      outcomes: Array.isArray(row.outcomes) ? row.outcomes : [],
+      imageUrl:
+        getPublicStorageUrl("public-media", row.image_path) ??
+        fallbackTheme?.imageUrl ??
+        null,
+    };
+  });
 }
 
 export async function getPublishedEvents(): Promise<PublicEvent[]> {

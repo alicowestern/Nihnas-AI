@@ -21,8 +21,8 @@ export default async function ProgramsPage() {
     <>
       <PageBanner
         eyebrow="Free Educational Curriculum"
-        title="Programs & Three Core Learning Modules"
-        description="Built for Grade 9–12 students starting in five Mekelle high schools (60–90-minute sessions, 300–500 estimated pilot students), supported by short educational videos and our student Telegram group."
+        title="Programs & Three Core Modules"
+        description="Free 60–90-minute sessions for Grade 9–12 students starting in five Mekelle schools, supported by short educational videos and Telegram follow-up."
       />
 
       <section className="bg-white py-16 sm:py-20">
@@ -34,9 +34,8 @@ export default async function ProgramsPage() {
             <h2 className="mt-2 text-2xl font-bold text-navy-900 sm:text-3xl">
               Three Interactive Learning Modules
             </h2>
-            <p className="mt-3 text-base text-slate-600">
-              Every session explains AI in accessible language and encourages curiosity,
-              critical thinking, creativity, and responsible technology use.
+            <p className="mt-2 text-base text-slate-600">
+              Accessible AI education encouraging curiosity, critical thinking, and responsible use.
             </p>
           </div>
 
@@ -93,14 +92,14 @@ export default async function ProgramsPage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={theme.imageUrl}
-                        alt={theme.title}
-                        className="aspect-[16/10] w-full rounded-lg object-cover"
+                        alt={`${theme.themeLabel}: ${theme.title}`}
+                        className="aspect-video w-full rounded-lg border border-slate-200 object-cover"
                       />
                     ) : (
                       <ImagePlaceholder
                         label={`Program Photo Placeholder — ${theme.title}`}
                         caption="Upload program image in Admin → Programs"
-                        aspectClass="aspect-[16/10]"
+                        aspectClass="aspect-video"
                       />
                     )}
                     <div className="flex flex-wrap justify-start gap-3 lg:justify-end">
