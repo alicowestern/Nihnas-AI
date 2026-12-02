@@ -6,8 +6,8 @@ import {
 } from "@/lib/auth/permissions";
 import { checkRateLimit, resetRateLimiterForTests } from "@/lib/security/rateLimit";
 import {
+  adminRecognitionSchema,
   buildRegistrationDedupeKey,
-  certificateLookupSchema,
   contactSubmissionSchema,
   eventRegistrationSchema,
   validateUploadFile,
@@ -17,14 +17,14 @@ describe("RBAC permissions and founder protection", () => {
   it("grants founder full capabilities including user management", () => {
     expect(hasCapability("founder", "manage_users")).toBe(true);
     expect(hasCapability("founder", "manage_registrations")).toBe(true);
-    expect(hasCapability("founder", "manage_certificates")).toBe(true);
+    expect(hasCapability("founder", "manage_private_records")).toBe(true);
     expect(hasCapability("founder", "publish_content")).toBe(true);
   });
 
   it("allows administrator operational access but blocks user/role management", () => {
     expect(hasCapability("administrator", "manage_users")).toBe(false);
     expect(hasCapability("administrator", "manage_registrations")).toBe(true);
-    expect(hasCapability("administrator", "manage_certificates")).toBe(true);
+    expect(hasCapability("administrator", "manage_private_records")).toBe(true);
     expect(hasCapability("administrator", "publish_content")).toBe(true);
     expect(hasCapability("administrator", "view_audit_logs")).toBe(true);
   });
@@ -34,7 +34,7 @@ describe("RBAC permissions and founder protection", () => {
     expect(hasCapability("content_editor", "publish_content")).toBe(false);
     expect(hasCapability("content_editor", "manage_users")).toBe(false);
     expect(hasCapability("content_editor", "manage_registrations")).toBe(false);
-    expect(hasCapability("content_editor", "manage_certificates")).toBe(false);
+    expect(hasCapability("content_editor", "manage_private_records")).toBe(false);
     expect(hasCapability("content_editor", "manage_schools_reports")).toBe(false);
   });
 
@@ -136,13 +136,26 @@ describe("Public form, certificate, and upload validation", () => {
     expect(keyA).toBe(keyB);
   });
 
-  it("validates certificate lookup format and contact submissions", () => {
+  it("validates school recognition entries and contact submissions", () => {
     expect(
-      certificateLookupSchema.safeParse({ certificateNumber: "NIHNAS-2026-0001" })
-        .success
+      adminRecognitionSchema.safeParse({
+        title: "Certificate of Appreciation — Atse Yohannes School",
+        issuingSchoolOrOrg: "Atse Yohannes Secondary School",
+        recognitionType: "Certificate of Appreciation",
+        receivedDate: "2026-12-01",
+        description: "Awarded in appreciation of free AI literacy sessions.",
+        status: "draft",
+      }).success
     ).toBe(true);
+
     expect(
-      certificateLookupSchema.safeParse({ certificateNumber: "bad id!" }).success
+      adminRecognitionSchema.safeParse({
+        title: "Bad",
+        issuingSchoolOrOrg: "",
+        recognitionType: "InvalidType",
+        receivedDate: "",
+        description: "",
+      }).success
     ).toBe(false);
 
     expect(

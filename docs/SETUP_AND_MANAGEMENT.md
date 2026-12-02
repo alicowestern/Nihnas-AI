@@ -38,9 +38,9 @@ After signing in at `/admin/login`, the Founder can create **Administrator** and
 ## 4. Roles & Permissions Summary
 | Role | Capabilities | Restrictions |
 | :--- | :--- | :--- |
-| **Founder / Executive Lead** | Full access across all 14 dashboard sections, site settings, admin users, and roles. | Protected from deletion or downgrade via UI and DB triggers. |
-| **Administrator** | Publishes/archives pages, programs, events, announcements, team (max 5), resources, gallery; reviews/exports registrations; issues/revokes certificates; records school visits & verified impact metrics; views audit log & inquiries. | Cannot create, edit, or delete admin users or roles. |
-| **Content Editor** | Creates and edits drafts for pages, programs, events, announcements, team, resources, and gallery; submits items for `Pending Review`. | Cannot publish/archive content, view private student registrations, manage certificates, edit verified impact metrics, or manage users. |
+| **Founder / Executive Lead** | Full access across all dashboard sections, site settings, admin users, and roles. | Protected from deletion or downgrade via UI and DB triggers. |
+| **Administrator** | Publishes/archives pages, programs, events, announcements, team (max 5), school recognitions, resources, gallery; reviews/exports registrations; records school visits & verified impact metrics; views audit log & inquiries. | Cannot create, edit, or delete admin users or roles. |
+| **Content Editor** | Creates and edits drafts for pages, programs, events, announcements, team, school recognitions, resources, and gallery; submits items for `Pending Review`. | Cannot publish/archive content, view private student registrations, edit verified impact metrics, or manage users. |
 
 ---
 
@@ -54,9 +54,9 @@ After signing in at `/admin/login`, the Founder can create **Administrator** and
 4. **Events & Student Registrations**:
    - Under **Events** (`/admin/events`), create an event, enable registration, set opening/closing dates and capacity, and add custom fields if needed.
    - Under **Registrations** (`/admin/registrations`), Administrators/Founder can approve, waitlist, or reject submissions and export filtered CSV attendance lists.
-5. **Certificates**:
-   - Under **Certificates** (`/admin/certificates`), upload a certificate PDF/image to private storage (`private-records`) and enter the unique Certificate ID, recipient name, program/event, and issue date.
-   - Public visitors using `/certificates` see only validity, certificate title, recipient name, program/event, and issue date—certificate files stay private unless explicitly marked public.
+5. **School Recognition (`/admin/recognition`)**:
+   - Post certificates of appreciation, recognition letters, and awards received from high schools and educational institutions for ንሕናስ AI's free student sessions.
+   - Upload the certificate image or PDF, select the recognition type and date received, and publish it to appear on `/recognition`.
 6. **Schools, Activity Records & Honest Reporting**:
    - Log every school visit, date, verified attendance total, and pre/post questionnaire feedback under **Schools & Activity** (`/admin/schools`).
    - Review real aggregated totals under **Reports & Impact** (`/admin/reports`), and explicitly publish verified metrics when ready.
