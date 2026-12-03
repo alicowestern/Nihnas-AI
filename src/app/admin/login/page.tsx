@@ -1,22 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { BrandLogoMark } from "@/components/layout/LogoPlaceholder";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-export default function AdminLoginPage() {
+function AdminLoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const configured = isSupabaseConfigured();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const authRedirectError =
+    searchParams.get("reason") === "admin_access"
+      ? "Your Supabase sign-in was accepted, but this account is missing an active admin profile. Ask the Founder to check the admin_users record."
+      : searchParams.get("reason") === "session"
+        ? "Your session could not be verified. Please sign in again."
+        : null;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,18 +37,23 @@ export default function AdminLoginPage() {
       return;
     }
 
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
-    });
+    try {
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
 
-    if (signInError) {
-      setError(signInError.message);
+      if (signInError) {
+        setError(signInError.message);
+        return;
+      }
+
+      router.replace("/admin");
+    } catch {
+      setError("The sign-in service did not respond. Check your connection and try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    router.replace("/admin");
   }
 
   return (
@@ -80,8 +92,12 @@ export default function AdminLoginPage() {
             </section>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              {error ? (
-                <StateNotice variant="error" title="Sign In Failed" description={error} />
+              {error || authRedirectError ? (
+                <StateNotice
+                  variant="error"
+                  title="Sign In Failed"
+                  description={error ?? authRedirectError ?? "Sign in failed."}
+                />
               ) : null}
 
               <div>
@@ -139,5 +155,13 @@ export default function AdminLoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-100" />}>
+      <AdminLoginForm />
+    </Suspense>
   );
 }

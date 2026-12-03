@@ -1,4 +1,5 @@
 import type { JwtPayload, SupabaseClient } from "@supabase/supabase-js";
+import { supabaseFetch } from "./fetch";
 
 const JWKS_TTL_MS = 10 * 60 * 1000;
 
@@ -40,7 +41,7 @@ async function getProcessCachedJwks(supabaseUrl: string): Promise<JsonWebKey[] |
 
   inFlightJwks = (async () => {
     try {
-      const response = await fetch(`${supabaseUrl}/auth/v1/.well-known/jwks.json`, {
+      const response = await supabaseFetch(`${supabaseUrl}/auth/v1/.well-known/jwks.json`, {
         cache: "no-store",
       });
       if (!response.ok) return null;

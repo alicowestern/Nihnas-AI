@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import {
   getVerifiedAuthClaims,
   hasSupabaseAuthCookie,
@@ -63,9 +63,12 @@ export const getAuthenticatedAdmin = cache(async (): Promise<AuthenticatedAdmin 
 export async function requireAdminPage(
   requiredCapability: AdminCapability = "view_dashboard"
 ): Promise<AuthenticatedAdmin> {
+  // Supabase Auth evaluates token expiry with Date.now(). Each route page calls
+  // this helper independently, so defer the session read at this boundary.
+  await connection();
   const admin = await getAuthenticatedAdmin();
   if (!admin) {
-    redirect("/admin/login");
+    redirect("/admin/login?reason=admin_access");
   }
   if (!hasCapability(admin.role, requiredCapability)) {
     redirect("/admin?denied=1");

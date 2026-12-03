@@ -5,6 +5,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { getPublicSupabaseEnv, getSupabaseRealtimeOptions } from "./env";
+import { supabaseFetch } from "./fetch";
 
 dns.setDefaultResultOrder("ipv4first");
 
@@ -17,6 +18,7 @@ export function createSupabasePublicClient() {
   if (!env) return null;
   const realtime = getSupabaseRealtimeOptions();
   return createClient(env.url, env.anonKey, {
+    global: { fetch: supabaseFetch },
     auth: { autoRefreshToken: false, persistSession: false },
     ...(realtime ? { realtime } : {}),
   });
@@ -33,6 +35,7 @@ export async function createSupabaseServerClient() {
   const realtime = getSupabaseRealtimeOptions();
 
   return createServerClient(env.url, env.anonKey, {
+    global: { fetch: supabaseFetch },
     ...(realtime ? { realtime } : {}),
     cookies: {
       getAll() {
@@ -65,6 +68,7 @@ export function createSupabaseAdminClient() {
 
   const realtime = getSupabaseRealtimeOptions();
   return createClient(env.url, serviceRoleKey, {
+    global: { fetch: supabaseFetch },
     auth: { autoRefreshToken: false, persistSession: false },
     ...(realtime ? { realtime } : {}),
   });

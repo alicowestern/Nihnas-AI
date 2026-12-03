@@ -5,6 +5,7 @@ import {
   hasSupabaseAuthCookie,
 } from "@/lib/supabase/authSession";
 import { getPublicSupabaseEnv, getSupabaseRealtimeOptions } from "@/lib/supabase/env";
+import { supabaseFetch } from "@/lib/supabase/fetch";
 
 /**
  * Next.js 16 Proxy for refreshing Supabase Auth session cookies and redirecting
@@ -26,11 +27,14 @@ export async function proxy(request: NextRequest) {
 
   const env = getPublicSupabaseEnv();
   if (!env || !hasSupabaseAuthCookie(request.cookies.getAll())) {
-    return NextResponse.redirect(new URL("/admin/login", request.url));
+    const loginUrl = new URL("/admin/login", request.url);
+    loginUrl.searchParams.set("reason", env ? "session" : "configuration");
+    return NextResponse.redirect(loginUrl);
   }
 
   const realtime = getSupabaseRealtimeOptions();
   const supabase = createServerClient(env.url, env.anonKey, {
+    global: { fetch: supabaseFetch },
     ...(realtime ? { realtime } : {}),
     cookies: {
       getAll() {
@@ -50,7 +54,9 @@ export async function proxy(request: NextRequest) {
   const claims = await getVerifiedAuthClaims(supabase, env.url);
 
   if (!claims) {
-    return NextResponse.redirect(new URL("/admin/login", request.url));
+    const loginUrl = new URL("/admin/login", request.url);
+    loginUrl.searchParams.set("reason", "session");
+    return NextResponse.redirect(loginUrl);
   }
 
   return response;
