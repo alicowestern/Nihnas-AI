@@ -1,6 +1,19 @@
 import "server-only";
 
-import { cacheLife, cacheTag } from "next/cache";
+import { unstable_cache } from "next/cache";
+
+const PUBLIC_REVALIDATE_SECONDS = 60;
+
+function createCachedPublicQuery<T>(
+  keyPart: string,
+  tags: string[],
+  fetcher: () => Promise<T>
+): () => Promise<T> {
+  return unstable_cache(fetcher, [keyPart], {
+    tags: ["public-site", ...tags],
+    revalidate: PUBLIC_REVALIDATE_SECONDS,
+  });
+}
 import {
   foundingTeam,
   heroContent,
@@ -170,13 +183,12 @@ function getDefaultSettings(isDatabaseConnected: boolean): PublicSiteSettings {
   };
 }
 
-export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("public-site", "site-settings");
-
-  const supabase = createSupabasePublicClient();
-  if (!supabase) return getDefaultSettings(false);
+export const getPublicSiteSettings = createCachedPublicQuery(
+  "public-site-settings",
+  ["site-settings"],
+  async (): Promise<PublicSiteSettings> => {
+    const supabase = createSupabasePublicClient();
+    if (!supabase) return getDefaultSettings(false);
 
   const { data, error } = await supabase
     .from("site_settings")
@@ -223,14 +235,13 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
       : [...pilotPlanSummary.items],
     isDatabaseConnected: true,
   };
-}
+});
 
-export async function getPublishedPrograms(): Promise<PublicProgram[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("public-site", "programs");
-
-  const supabase = createSupabasePublicClient();
+export const getPublishedPrograms = createCachedPublicQuery(
+  "published-programs",
+  ["programs"],
+  async (): Promise<PublicProgram[]> => {
+    const supabase = createSupabasePublicClient();
   if (!supabase) {
     return learningThemes.map((t) => ({
       id: t.id,
@@ -272,14 +283,13 @@ export async function getPublishedPrograms(): Promise<PublicProgram[]> {
         null,
     };
   });
-}
+});
 
-export async function getPublishedEvents(): Promise<PublicEvent[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("public-site", "events");
-
-  const supabase = createSupabasePublicClient();
+export const getPublishedEvents = createCachedPublicQuery(
+  "published-events",
+  ["events"],
+  async (): Promise<PublicEvent[]> => {
+    const supabase = createSupabasePublicClient();
   if (!supabase) return [];
 
   const { data, error } = await supabase
@@ -310,53 +320,57 @@ export async function getPublishedEvents(): Promise<PublicEvent[]> {
     customFields: Array.isArray(row.custom_fields) ? row.custom_fields : [],
     status: row.status,
   }));
-}
+});
 
 export async function getPublishedEventBySlug(slug: string): Promise<PublicEvent | null> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("public-site", "events", `event:${slug}`);
+  return unstable_cache(
+    async (): Promise<PublicEvent | null> => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return null;
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) return null;
+      const { data, error } = await supabase
+        .from("events")
+        .select("*")
+        .eq("slug", slug)
+        .in("status", ["published", "completed", "cancelled"])
+        .maybeSingle();
 
-  const { data, error } = await supabase
-    .from("events")
-    .select("*")
-    .eq("slug", slug)
-    .in("status", ["published", "completed", "cancelled"])
-    .maybeSingle();
+      if (error || !data) return null;
 
-  if (error || !data) return null;
-
-  return {
-    id: data.id,
-    slug: data.slug,
-    title: data.title,
-    description: data.description,
-    fullDetails: data.full_details,
-    category: data.category,
-    bannerImageUrl: getPublicStorageUrl("public-media", data.banner_image_path),
-    eventDate: data.event_date,
-    startTime: data.start_time,
-    endTime: data.end_time,
-    venue: data.venue,
-    targetAudience: data.target_audience,
-    registrationOpensAt: data.registration_opens_at,
-    registrationClosesAt: data.registration_closes_at,
-    capacity: data.capacity,
-    registrationEnabled: Boolean(data.registration_enabled),
-    customFields: Array.isArray(data.custom_fields) ? data.custom_fields : [],
-    status: data.status,
-  };
+      return {
+        id: data.id,
+        slug: data.slug,
+        title: data.title,
+        description: data.description,
+        fullDetails: data.full_details,
+        category: data.category,
+        bannerImageUrl: getPublicStorageUrl("public-media", data.banner_image_path),
+        eventDate: data.event_date,
+        startTime: data.start_time,
+        endTime: data.end_time,
+        venue: data.venue,
+        targetAudience: data.target_audience,
+        registrationOpensAt: data.registration_opens_at,
+        registrationClosesAt: data.registration_closes_at,
+        capacity: data.capacity,
+        registrationEnabled: Boolean(data.registration_enabled),
+        customFields: Array.isArray(data.custom_fields) ? data.custom_fields : [],
+        status: data.status,
+      };
+    },
+    ["published-event-by-slug", slug],
+    {
+      tags: ["public-site", "events", `event:${slug}`],
+      revalidate: PUBLIC_REVALIDATE_SECONDS,
+    }
+  )();
 }
 
-export async function getPublishedAnnouncements(): Promise<PublicAnnouncement[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("public-site", "announcements");
-
-  const supabase = createSupabasePublicClient();
+export const getPublishedAnnouncements = createCachedPublicQuery(
+  "published-announcements",
+  ["announcements"],
+  async (): Promise<PublicAnnouncement[]> => {
+    const supabase = createSupabasePublicClient();
   if (!supabase) return [];
 
   const { data, error } = await supabase
@@ -385,51 +399,55 @@ export async function getPublishedAnnouncements(): Promise<PublicAnnouncement[]>
       registrationLink: row.registration_link,
     };
   });
-}
+});
 
 export async function getPublishedAnnouncementBySlug(
   slug: string
 ): Promise<PublicAnnouncement | null> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("public-site", "announcements", `announcement:${slug}`);
+  return unstable_cache(
+    async (): Promise<PublicAnnouncement | null> => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return null;
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) return null;
+      const { data, error } = await supabase
+        .from("announcements")
+        .select("*, events(slug)")
+        .eq("slug", slug)
+        .eq("status", "published")
+        .maybeSingle();
 
-  const { data, error } = await supabase
-    .from("announcements")
-    .select("*, events(slug)")
-    .eq("slug", slug)
-    .eq("status", "published")
-    .maybeSingle();
+      if (error || !data) return null;
 
-  if (error || !data) return null;
-
-  const related = data.events as { slug?: string } | null;
-  return {
-    id: data.id,
-    slug: data.slug,
-    title: data.title,
-    summary: data.summary,
-    body: data.body,
-    category: data.category,
-    imageUrl: getPublicStorageUrl("public-media", data.image_path),
-    attachmentName: data.attachment_name,
-    attachmentUrl: getPublicStorageUrl("public-media", data.attachment_path),
-    location: data.location,
-    publishedAt: data.published_at,
-    relatedEventSlug: related?.slug ?? null,
-    registrationLink: data.registration_link,
-  };
+      const related = data.events as { slug?: string } | null;
+      return {
+        id: data.id,
+        slug: data.slug,
+        title: data.title,
+        summary: data.summary,
+        body: data.body,
+        category: data.category,
+        imageUrl: getPublicStorageUrl("public-media", data.image_path),
+        attachmentName: data.attachment_name,
+        attachmentUrl: getPublicStorageUrl("public-media", data.attachment_path),
+        location: data.location,
+        publishedAt: data.published_at,
+        relatedEventSlug: related?.slug ?? null,
+        registrationLink: data.registration_link,
+      };
+    },
+    ["published-announcement-by-slug", slug],
+    {
+      tags: ["public-site", "announcements", `announcement:${slug}`],
+      revalidate: PUBLIC_REVALIDATE_SECONDS,
+    }
+  )();
 }
 
-export async function getPublishedTeamProfiles(): Promise<PublicTeamProfile[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("public-site", "team");
-
-  const supabase = createSupabasePublicClient();
+export const getPublishedTeamProfiles = createCachedPublicQuery(
+  "published-team-profiles",
+  ["team"],
+  async (): Promise<PublicTeamProfile[]> => {
+    const supabase = createSupabasePublicClient();
   if (!supabase) {
     return foundingTeam.map((m) => ({
       id: m.id,
@@ -468,14 +486,13 @@ export async function getPublishedTeamProfiles(): Promise<PublicTeamProfile[]> {
       socialLinks: Array.isArray(row.social_links) ? row.social_links : [],
     };
   });
-}
+});
 
-export async function getPublishedResources(): Promise<PublicResource[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("public-site", "resources");
-
-  const supabase = createSupabasePublicClient();
+export const getPublishedResources = createCachedPublicQuery(
+  "published-resources",
+  ["resources"],
+  async (): Promise<PublicResource[]> => {
+    const supabase = createSupabasePublicClient();
   if (!supabase) return [];
 
   const { data, error } = await supabase
@@ -496,14 +513,13 @@ export async function getPublishedResources(): Promise<PublicResource[]> {
     fileUrl: getPublicStorageUrl("public-media", row.file_path),
     externalUrl: row.external_url,
   }));
-}
+});
 
-export async function getPublishedGalleryItems(): Promise<PublicGalleryItem[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("public-site", "gallery");
-
-  const supabase = createSupabasePublicClient();
+export const getPublishedGalleryItems = createCachedPublicQuery(
+  "published-gallery-items",
+  ["gallery"],
+  async (): Promise<PublicGalleryItem[]> => {
+    const supabase = createSupabasePublicClient();
   if (!supabase) return [];
 
   const { data, error } = await supabase
@@ -524,14 +540,13 @@ export async function getPublishedGalleryItems(): Promise<PublicGalleryItem[]> {
     activityDate: row.activity_date,
     location: row.location,
   }));
-}
+});
 
-export async function getPublishedPartners(): Promise<PublicPartner[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("public-site", "partners");
-
-  const supabase = createSupabasePublicClient();
+export const getPublishedPartners = createCachedPublicQuery(
+  "published-partners",
+  ["partners"],
+  async (): Promise<PublicPartner[]> => {
+    const supabase = createSupabasePublicClient();
   if (!supabase) return [];
 
   const { data, error } = await supabase
@@ -550,14 +565,13 @@ export async function getPublishedPartners(): Promise<PublicPartner[]> {
     websiteUrl: row.website_url,
     logoUrl: getPublicStorageUrl("public-media", row.logo_path),
   }));
-}
+});
 
-export async function getVerifiedImpactMetrics(): Promise<PublicVerifiedMetric[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("public-site", "impact-metrics");
-
-  const supabase = createSupabasePublicClient();
+export const getVerifiedImpactMetrics = createCachedPublicQuery(
+  "verified-impact-metrics",
+  ["impact-metrics"],
+  async (): Promise<PublicVerifiedMetric[]> => {
+    const supabase = createSupabasePublicClient();
   if (!supabase) return [];
 
   const { data, error } = await supabase
@@ -576,14 +590,13 @@ export async function getVerifiedImpactMetrics(): Promise<PublicVerifiedMetric[]
     targetValue: row.target_value,
     notes: row.notes,
   }));
-}
+});
 
-export async function getPublishedRecognitions(): Promise<PublicRecognition[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("public-site", "recognitions");
-
-  const supabase = createSupabasePublicClient();
+export const getPublishedRecognitions = createCachedPublicQuery(
+  "published-recognitions",
+  ["recognitions"],
+  async (): Promise<PublicRecognition[]> => {
+    const supabase = createSupabasePublicClient();
   if (!supabase) return [];
 
   const { data, error } = await supabase
@@ -605,4 +618,4 @@ export async function getPublishedRecognitions(): Promise<PublicRecognition[]> {
     documentUrl: getPublicStorageUrl("public-media", row.document_path),
     documentMimeType: row.document_mime_type,
   }));
-}
+});

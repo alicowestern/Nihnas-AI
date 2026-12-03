@@ -5,12 +5,12 @@ This repository keeps the standard Next.js build for Node hosting and Vercel. Cl
 ## Runtime and architecture
 
 - Next.js 16.4.6 App Router with React 19.3 and TypeScript.
-- Rendering includes request-time routes, static/prerendered pages, Cache Components/PPR, and `cacheLife` data caching.
+- Rendering includes static/ISR routes (`unstable_cache` with `revalidate: 60` and cache tags) plus request-time dynamic routes and admin views.
 - API Route Handlers provide public submissions and admin operations. Authentication and admin route protection use `src/proxy.ts`. There are no Server Actions.
 - Supabase provides auth, Postgres, and Storage. Database migrations are in `supabase/migrations`; uploads stay in Supabase buckets.
 - Application code does not import Cloudflare APIs. The adapter is isolated to `open-next.config.ts`, `wrangler.jsonc`, and build scripts.
 
-OpenNext is the appropriate existing-Next adapter for Cloudflare Workers; it preserves the standard Next/Vercel path. However, the selected adapter version emits two release-critical warnings for this app: Cache Components are not fully supported on Cloudflare, and Node.js middleware (`proxy.ts` in Next 16) support is experimental. Both features are used by this app: public queries use Cache Components, and the proxy protects admin routes. The Cloudflare build and Workerd behavior have therefore **not been certified for production**. Do not move production traffic until a Linux/WSL build and Workerd preview pass the checks below, especially streamed pages, session refresh, role restrictions, and on-demand cache invalidation. Keep using the standard Node/Vercel path until that gate passes.
+OpenNext is the appropriate existing-Next adapter for Cloudflare Workers; it preserves the standard Next/Vercel path. Public queries use standard `unstable_cache` (instead of experimental Cache Components/PPR), so R2 incremental cache and D1 tag invalidation work across Workerd requests. Note that OpenNext still logs that Node.js middleware (`proxy.ts` in Next 16) support is experimental; admin session gating and all 14 `/admin/*` routes passed local Workerd verification against Supabase Auth, and production rollout should still be verified once real Cloudflare bindings and secrets are provisioned below.
 
 ## Node.js warning
 

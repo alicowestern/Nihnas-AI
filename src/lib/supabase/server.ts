@@ -10,7 +10,7 @@ import { supabaseFetch } from "./fetch";
 dns.setDefaultResultOrder("ipv4first");
 
 /**
- * Stateless public client (no cookies) safe for Next.js 16 `'use cache'` scopes.
+ * Stateless public client (no cookies) safe for Next.js `unstable_cache` scopes.
  * Only reads publicly permitted rows via RLS.
  */
 export function createSupabasePublicClient() {
