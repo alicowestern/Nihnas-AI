@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageBanner } from "@/components/layout/PageBanner";
 import { EventRegistrationForm } from "@/components/sections/EventRegistrationForm";
@@ -53,6 +54,7 @@ async function EventDetailView({
     notFound();
   }
 
+  await connection();
   const now = new Date();
   const opensFuture =
     event.registrationOpensAt && new Date(event.registrationOpensAt) > now;

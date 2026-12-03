@@ -25,7 +25,7 @@ export function hasSupabaseAuthCookie(cookies: { name: string; value: string }[]
 }
 
 async function getProcessCachedJwks(supabaseUrl: string): Promise<JsonWebKey[] | null> {
-  const now = Date.now();
+  const now = performance.now();
   if (
     cachedJwks &&
     cachedJwks.url === supabaseUrl &&
@@ -51,7 +51,7 @@ async function getProcessCachedJwks(supabaseUrl: string): Promise<JsonWebKey[] |
       cachedJwks = {
         url: supabaseUrl,
         keys: body.keys,
-        fetchedAt: Date.now(),
+        fetchedAt: performance.now(),
       };
       return body.keys;
     } catch {

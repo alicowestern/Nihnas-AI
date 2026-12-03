@@ -1,9 +1,13 @@
 import "server-only";
 
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
-import { getVerifiedAuthClaims } from "@/lib/supabase/authSession";
+import {
+  getVerifiedAuthClaims,
+  hasSupabaseAuthCookie,
+} from "@/lib/supabase/authSession";
 import { getPublicSupabaseEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -21,6 +25,11 @@ export interface AuthenticatedAdmin {
 }
 
 export const getAuthenticatedAdmin = cache(async (): Promise<AuthenticatedAdmin | null> => {
+  const cookieStore = await cookies();
+  if (!hasSupabaseAuthCookie(cookieStore.getAll())) {
+    return null;
+  }
+
   const env = getPublicSupabaseEnv();
   const supabase = await createSupabaseServerClient();
   if (!env || !supabase) return null;
