@@ -66,11 +66,19 @@ export default function AdminLoginPage() {
 
         <div className="mt-6">
           {!configured ? (
-            <StateNotice
-              variant="info"
-              title="Supabase Setup Required"
-              description="Add NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY to .env.local, run the SQL migrations in supabase/migrations/, and provision the initial Founder with `node scripts/bootstrap-founder.mjs`."
-            />
+            <section className="rounded-xl border border-accent-500/40 bg-accent-50 p-5" aria-labelledby="admin-setup-title">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent-700">Setup needed</p>
+              <h2 id="admin-setup-title" className="mt-2 text-lg font-bold text-navy-950">Connect the admin portal</h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                This portal uses your private Supabase project. There is no default password; you create one when you set up the first Founder account.
+              </p>
+              <ol className="mt-4 space-y-3 text-sm leading-relaxed text-slate-700">
+                <li className="flex gap-3"><span className="font-bold text-teal-800">1</span><span>Copy <code className="rounded bg-white px-1.5 py-0.5 text-xs">.env.example</code> to <code className="rounded bg-white px-1.5 py-0.5 text-xs">.env.local</code> and add your Supabase project URL and keys. Keep the service role key private.</span></li>
+                <li className="flex gap-3"><span className="font-bold text-teal-800">2</span><span>Run the SQL files in <code className="rounded bg-white px-1.5 py-0.5 text-xs">supabase/migrations/</code> in order.</span></li>
+                <li className="flex gap-3"><span className="font-bold text-teal-800">3</span><span>Run <code className="rounded bg-white px-1.5 py-0.5 text-xs">node scripts/bootstrap-founder.mjs</code> and set your Founder email and password (12 characters minimum).</span></li>
+              </ol>
+              <p className="mt-4 border-t border-accent-500/25 pt-3 text-xs text-slate-600">Restart the dev server after configuring <code>.env.local</code>, then sign in with the Founder email and password you created.</p>
+            </section>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {error ? (

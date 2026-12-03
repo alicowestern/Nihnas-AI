@@ -23,3 +23,24 @@ export function getPublicStorageUrl(bucket: "public-media", path?: string | null
   const cleanPath = path.replace(/^\/+/, "");
   return `${env.url}/storage/v1/object/public/${bucket}/${cleanPath}`;
 }
+
+class NoopServerWebSocket {
+  constructor() {
+    throw new Error("Realtime WebSockets require Node.js 22+ or a browser environment.");
+  }
+}
+
+/**
+ * `@supabase/supabase-js` eagerly initializes RealtimeClient on construction and
+ * throws on Node.js < 22 when `globalThis.WebSocket` is missing. Providing a lazy
+ * fallback transport lets server/CLI Auth and REST queries work on Node 20 while
+ * still using native `WebSocket` automatically on Node 22+, Edge, and browsers.
+ */
+export function getSupabaseRealtimeOptions() {
+  if (typeof globalThis.WebSocket !== "undefined") {
+    return undefined;
+  }
+  return {
+    transport: NoopServerWebSocket as unknown as typeof WebSocket,
+  };
+}

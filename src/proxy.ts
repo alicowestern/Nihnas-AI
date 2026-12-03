@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { getPublicSupabaseEnv } from "@/lib/supabase/env";
+import { getPublicSupabaseEnv, getSupabaseRealtimeOptions } from "@/lib/supabase/env";
 
 /**
  * Next.js 16 Proxy for refreshing Supabase Auth session cookies and redirecting
@@ -24,7 +24,9 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
+  const realtime = getSupabaseRealtimeOptions();
   const supabase = createServerClient(env.url, env.anonKey, {
+    ...(realtime ? { realtime } : {}),
     cookies: {
       getAll() {
         return request.cookies.getAll();

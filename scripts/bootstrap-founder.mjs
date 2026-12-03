@@ -49,8 +49,20 @@ if (!supabaseUrl || !serviceRoleKey) {
   process.exit(1);
 }
 
+const realtime =
+  typeof globalThis.WebSocket === "undefined"
+    ? {
+        transport: class NoopServerWebSocket {
+          constructor() {
+            throw new Error("Realtime WebSockets require Node.js 22+.");
+          }
+        },
+      }
+    : undefined;
+
 const supabase = createClient(supabaseUrl, serviceRoleKey, {
   auth: { autoRefreshToken: false, persistSession: false },
+  ...(realtime ? { realtime } : {}),
 });
 
 async function main() {

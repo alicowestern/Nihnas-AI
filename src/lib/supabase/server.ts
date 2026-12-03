@@ -3,7 +3,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { getPublicSupabaseEnv } from "./env";
+import { getPublicSupabaseEnv, getSupabaseRealtimeOptions } from "./env";
 
 /**
  * Stateless public client (no cookies) safe for Next.js 16 `'use cache'` scopes.
@@ -12,8 +12,10 @@ import { getPublicSupabaseEnv } from "./env";
 export function createSupabasePublicClient() {
   const env = getPublicSupabaseEnv();
   if (!env) return null;
+  const realtime = getSupabaseRealtimeOptions();
   return createClient(env.url, env.anonKey, {
     auth: { autoRefreshToken: false, persistSession: false },
+    ...(realtime ? { realtime } : {}),
   });
 }
 
@@ -25,8 +27,10 @@ export async function createSupabaseServerClient() {
   if (!env) return null;
 
   const cookieStore = await cookies();
+  const realtime = getSupabaseRealtimeOptions();
 
   return createServerClient(env.url, env.anonKey, {
+    ...(realtime ? { realtime } : {}),
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -56,7 +60,9 @@ export function createSupabaseAdminClient() {
     return null;
   }
 
+  const realtime = getSupabaseRealtimeOptions();
   return createClient(env.url, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
+    ...(realtime ? { realtime } : {}),
   });
 }
