@@ -7,7 +7,7 @@ import {
   learningThemes,
   organizationInfo,
   pilotPlanSummary,
-  telegramLinks,
+  officialSocialLinks,
 } from "@/data/siteContent";
 import { getPublicStorageUrl } from "@/lib/supabase/env";
 import { createSupabasePublicClient } from "@/lib/supabase/server";
@@ -159,7 +159,7 @@ function getDefaultSettings(isDatabaseConnected: boolean): PublicSiteSettings {
     educationalNotice: organizationInfo.educationalNotice,
     officialEmail: organizationInfo.email,
     officialPhone: null,
-    socialLinks: [...telegramLinks],
+    socialLinks: [...officialSocialLinks],
     logoUrl: "/logo.png",
     heroEyebrow: heroContent.eyebrow,
     heroHeadline: heroContent.headline,
@@ -208,10 +208,10 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
               "url" in link &&
               typeof link.url === "string" &&
               Boolean(link.url.trim()) &&
-              !telegramLinks.some((official) => official.url === link.url)
+              !officialSocialLinks.some((official) => official.url === link.url)
           )
         : []),
-      ...telegramLinks,
+      ...officialSocialLinks,
     ],
     logoUrl: getPublicStorageUrl("public-media", data.logo_path) ?? "/logo.png",
     heroEyebrow: data.hero_eyebrow,

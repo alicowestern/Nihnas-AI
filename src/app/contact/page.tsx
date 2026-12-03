@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageBanner } from "@/components/layout/PageBanner";
 import { ContactFormClient } from "@/components/sections/ContactFormClient";
 import { Container } from "@/components/ui/Container";
+import { LinkedInIcon } from "@/components/ui/LinkedInIcon";
 import { TelegramIcon } from "@/components/ui/TelegramIcon";
 import { organizationInfo } from "@/data/siteContent";
 import { getPublicSiteSettings } from "@/lib/data/publicQueries";
@@ -68,14 +69,18 @@ export default async function ContactPage() {
                     <dd className="mt-2 space-y-1.5 text-slate-600">
                       {settings.socialLinks.map((channel) => (
                         <div key={channel.label} className="flex flex-col">
-                          {channel.url.startsWith("https://t.me/") ? (
+                          {channel.url.startsWith("https://t.me/") || channel.url.includes("linkedin.com/") ? (
                             <a
                               href={channel.url}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="brand-hover-link inline-flex items-center gap-2 font-medium text-navy-900"
                             >
-                              <TelegramIcon className="h-5 w-5 shrink-0" />
+                              {channel.url.includes("linkedin.com/") ? (
+                                <LinkedInIcon className="h-5 w-5 shrink-0" />
+                              ) : (
+                                <TelegramIcon className="h-5 w-5 shrink-0" />
+                              )}
                               {channel.label}
                             </a>
                           ) : (

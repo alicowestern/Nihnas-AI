@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
+import { LinkedInIcon } from "@/components/ui/LinkedInIcon";
 import { TelegramIcon } from "@/components/ui/TelegramIcon";
-import { footerLinks, organizationInfo, telegramLinks } from "@/data/siteContent";
+import { footerLinks, officialSocialLinks, organizationInfo } from "@/data/siteContent";
 import type { PublicSiteSettings } from "@/lib/data/publicQueries";
 import { LogoPlaceholder } from "./LogoPlaceholder";
 
@@ -46,7 +47,7 @@ export function Footer({ settings }: FooterProps) {
               </a>
             </p>
             <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs">
-              {telegramLinks.map((channel) => (
+              {officialSocialLinks.map((channel) => (
                 <a
                   key={channel.url}
                   href={channel.url}
@@ -54,7 +55,11 @@ export function Footer({ settings }: FooterProps) {
                   rel="noopener noreferrer"
                   className="brand-link-inverse inline-flex items-center gap-2 underline"
                 >
-                  <TelegramIcon className="h-4 w-4 shrink-0" />
+                  {channel.url.includes("linkedin.com/") ? (
+                    <LinkedInIcon className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <TelegramIcon className="h-4 w-4 shrink-0" />
+                  )}
                   {channel.label}
                 </a>
               ))}
@@ -104,7 +109,12 @@ export function Footer({ settings }: FooterProps) {
             © {organizationInfo.copyrightYear} {orgName}. Youth-led educational
             initiative in Tigray, Ethiopia.
           </p>
-          <p>Not a commercial AI company. Core student awareness activities are free.</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link href="/privacy" className="brand-hover-link-inverse underline underline-offset-4">
+              Privacy &amp; Student Data
+            </Link>
+            <p>Not a commercial AI company. Core student awareness activities are free.</p>
+          </div>
         </div>
       </Container>
     </footer>

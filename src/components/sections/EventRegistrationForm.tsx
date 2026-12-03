@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
 import type { CustomEventField } from "@/lib/data/publicQueries";
@@ -264,10 +265,14 @@ export function EventRegistrationForm({
             className="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-700"
           />
           <span>
-            I confirm participation in this free educational session (with parent or
-            guardian awareness if under 18) and agree that these details will be kept
-            private and used strictly by authorized ንሕናስ AI coordinators to organize
-            the session.
+            I confirm participation in this free educational session. If I am under 18,
+            my parent or guardian has reviewed this registration. I agree that these
+            details will be used by authorized Nihnas AI coordinators to organize the
+            session. Read our{" "}
+            <Link href="/privacy" className="brand-link font-semibold underline">
+              Privacy &amp; Student Data notice
+            </Link>
+            .
           </span>
         </label>
       </div>
