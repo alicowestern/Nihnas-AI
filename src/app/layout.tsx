@@ -15,6 +15,7 @@ import { organizationInfo } from "@/data/siteContent";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://nihnas-ai.org"),
   title: {
     default: `${organizationInfo.name} — ${organizationInfo.subtitle}`,
     template: `%s | ${organizationInfo.name}`,
