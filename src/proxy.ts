@@ -1,5 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import {
+  getVerifiedAuthClaims,
+  hasSupabaseAuthCookie,
+} from "@/lib/supabase/authSession";
 import { getPublicSupabaseEnv, getSupabaseRealtimeOptions } from "@/lib/supabase/env";
 
 /**
@@ -16,12 +20,13 @@ export async function proxy(request: NextRequest) {
   const isAdminRoute =
     pathname.startsWith("/admin") && !pathname.startsWith("/admin/login");
 
-  const env = getPublicSupabaseEnv();
-  if (!env) {
-    if (isAdminRoute) {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
-    }
+  if (!isAdminRoute) {
     return response;
+  }
+
+  const env = getPublicSupabaseEnv();
+  if (!env || !hasSupabaseAuthCookie(request.cookies.getAll())) {
+    return NextResponse.redirect(new URL("/admin/login", request.url));
   }
 
   const realtime = getSupabaseRealtimeOptions();
@@ -42,11 +47,9 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const claims = await getVerifiedAuthClaims(supabase, env.url);
 
-  if (isAdminRoute && !user) {
+  if (!claims) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
   }
 

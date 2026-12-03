@@ -1,7 +1,10 @@
 import "server-only";
 
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
+import { getVerifiedAuthClaims } from "@/lib/supabase/authSession";
+import { getPublicSupabaseEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   type AdminCapability,
@@ -17,23 +20,21 @@ export interface AuthenticatedAdmin {
   isActive: boolean;
 }
 
-export async function getAuthenticatedAdmin(): Promise<AuthenticatedAdmin | null> {
+export const getAuthenticatedAdmin = cache(async (): Promise<AuthenticatedAdmin | null> => {
+  const env = getPublicSupabaseEnv();
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return null;
+  if (!env || !supabase) return null;
 
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const claims = await getVerifiedAuthClaims(supabase, env.url);
+  const userId = claims?.sub;
+  if (!userId) {
     return null;
   }
 
   const { data: adminRow, error: profileError } = await supabase
     .from("admin_users")
     .select("id, email, full_name, role, is_active")
-    .eq("id", user.id)
+    .eq("id", userId)
     .eq("is_active", true)
     .maybeSingle();
 
@@ -48,7 +49,7 @@ export async function getAuthenticatedAdmin(): Promise<AuthenticatedAdmin | null
     role: adminRow.role as AdminRole,
     isActive: Boolean(adminRow.is_active),
   };
-}
+});
 
 export async function requireAdminPage(
   requiredCapability: AdminCapability = "view_dashboard"

@@ -1,9 +1,12 @@
 import "server-only";
 
+import dns from "node:dns";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { getPublicSupabaseEnv, getSupabaseRealtimeOptions } from "./env";
+
+dns.setDefaultResultOrder("ipv4first");
 
 /**
  * Stateless public client (no cookies) safe for Next.js 16 `'use cache'` scopes.

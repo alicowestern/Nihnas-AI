@@ -73,6 +73,7 @@ export function Footer({ settings }: FooterProps) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    prefetch={link.href.startsWith("/admin") ? false : undefined}
                     className="text-slate-300 transition-colors hover:text-white"
                   >
                     {link.label}

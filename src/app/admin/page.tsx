@@ -25,12 +25,40 @@ async function AdminOverviewContent() {
   };
 
   if (supabase) {
-    const [programsRes, eventsRes, announcementsRes, teamRes, recognitionsRes] = await Promise.all([
+    const emptyCount = Promise.resolve({ count: 0 });
+    const [
+      programsRes,
+      eventsRes,
+      announcementsRes,
+      teamRes,
+      recognitionsRes,
+      regsRes,
+      schoolsRes,
+      msgRes,
+    ] = await Promise.all([
       supabase.from("programs").select("status"),
       supabase.from("events").select("status"),
       supabase.from("announcements").select("status"),
       supabase.from("team_members").select("status"),
       supabase.from("school_recognitions").select("status"),
+      canSeePrivate
+        ? supabase
+            .from("event_registrations")
+            .select("id", { count: "exact", head: true })
+            .eq("submission_status", "pending")
+        : emptyCount,
+      canSeePrivate
+        ? supabase
+            .from("schools_activity_records")
+            .select("id", { count: "exact", head: true })
+            .eq("is_archived", false)
+        : emptyCount,
+      canSeePrivate
+        ? supabase
+            .from("contact_messages")
+            .select("id", { count: "exact", head: true })
+            .eq("status", "new")
+        : emptyCount,
     ]);
 
     const allStatuses = [
@@ -55,21 +83,6 @@ async function AdminOverviewContent() {
     ).length;
 
     if (canSeePrivate) {
-      const [regsRes, schoolsRes, msgRes] = await Promise.all([
-        supabase
-          .from("event_registrations")
-          .select("id", { count: "exact", head: true })
-          .eq("submission_status", "pending"),
-        supabase
-          .from("schools_activity_records")
-          .select("id", { count: "exact", head: true })
-          .eq("is_archived", false),
-        supabase
-          .from("contact_messages")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "new"),
-      ]);
-
       counts.registrationsPending = regsRes.count ?? 0;
       counts.schoolsCount = schoolsRes.count ?? 0;
       counts.unreadMessages = msgRes.count ?? 0;

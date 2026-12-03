@@ -41,8 +41,7 @@ export default function AdminLoginPage() {
       return;
     }
 
-    router.push("/admin");
-    router.refresh();
+    router.replace("/admin");
   }
 
   return (
@@ -120,7 +119,13 @@ export default function AdminLoginPage() {
                 />
               </div>
 
-              <Button type="submit" variant="primary" size="lg" className="w-full">
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                disabled={loading}
+                className="w-full"
+              >
                 {loading ? "Signing In..." : "Sign In to Dashboard"}
               </Button>
             </form>
