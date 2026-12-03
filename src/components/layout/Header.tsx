@@ -69,8 +69,8 @@ export function Header({ logoUrl, orgName }: HeaderProps) {
                   href={item.href}
                   className={`text-sm font-medium whitespace-nowrap transition-colors ${
                     active
-                      ? "text-teal-700 underline decoration-2 underline-offset-8"
-                      : "text-slate-700 hover:text-navy-900"
+                      ? "text-accent-700 underline decoration-2 decoration-accent-500 underline-offset-8"
+                      : "text-slate-700 hover:text-accent-700"
                   }`}
                 >
                   {item.label}
@@ -86,8 +86,8 @@ export function Header({ logoUrl, orgName }: HeaderProps) {
                 onClick={() => setMoreMenuOpen((prev) => !prev)}
                 className={`inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap transition-colors ${
                   isSecondaryActive
-                    ? "text-teal-700 underline decoration-2 underline-offset-8"
-                    : "text-slate-700 hover:text-navy-900"
+                    ? "text-accent-700 underline decoration-2 decoration-accent-500 underline-offset-8"
+                    : "text-slate-700 hover:text-accent-700"
                 }`}
               >
                 <span>Explore</span>
@@ -123,8 +123,8 @@ export function Header({ logoUrl, orgName }: HeaderProps) {
                         onClick={() => setMoreMenuOpen(false)}
                         className={`block px-4 py-2 text-sm transition-colors ${
                           active
-                            ? "bg-teal-50 font-semibold text-teal-800"
-                            : "text-slate-700 hover:bg-slate-50 hover:text-navy-900"
+                            ? "bg-accent-50 font-semibold text-accent-700"
+                            : "text-slate-700 hover:bg-accent-50 hover:text-accent-700"
                         }`}
                       >
                         {item.label}
@@ -193,8 +193,8 @@ export function Header({ logoUrl, orgName }: HeaderProps) {
                     onClick={() => setMobileMenuOpen(false)}
                     className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                       active
-                        ? "bg-teal-50 text-teal-800"
-                        : "text-slate-700 hover:bg-slate-50 hover:text-navy-900"
+                        ? "bg-accent-50 text-accent-700"
+                        : "text-slate-700 hover:bg-accent-50 hover:text-accent-700"
                     }`}
                   >
                     {item.label}

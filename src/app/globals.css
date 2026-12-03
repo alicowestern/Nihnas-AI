@@ -60,13 +60,51 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--brand-teal-600);
+  outline: 3px solid var(--brand-accent-600);
   outline-offset: 3px;
 }
 
 a,
 button {
   -webkit-tap-highlight-color: transparent;
+}
+
+.brand-link {
+  color: var(--brand-accent-700);
+  text-decoration-color: var(--brand-accent-500);
+  text-underline-offset: 0.2em;
+  transition: color 150ms ease;
+}
+
+.brand-link:hover {
+  color: var(--brand-navy-900);
+}
+
+.brand-hover-link {
+  transition: color 150ms ease;
+}
+
+.brand-hover-link:hover {
+  color: var(--brand-accent-700);
+}
+
+.brand-link-inverse {
+  color: var(--brand-accent-400);
+  text-decoration-color: var(--brand-accent-500);
+  text-underline-offset: 0.2em;
+  transition: color 150ms ease;
+}
+
+.brand-link-inverse:hover {
+  color: white;
+}
+
+.brand-hover-link-inverse {
+  transition: color 150ms ease;
+}
+
+.brand-hover-link-inverse:hover {
+  color: var(--brand-accent-400);
 }
 
 @media (prefers-reduced-motion: no-preference) {

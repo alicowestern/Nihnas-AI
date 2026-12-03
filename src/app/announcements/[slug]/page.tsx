@@ -65,7 +65,7 @@ async function AnnouncementDetailView({
           <div className="mb-6">
             <Link
               href="/announcements"
-              className="text-sm font-medium text-teal-700 hover:underline"
+              className="brand-link text-sm font-medium underline"
             >
               ← Back to all announcements
             </Link>
@@ -113,7 +113,7 @@ async function AnnouncementDetailView({
                       href={item.attachmentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center rounded-md border border-teal-700/30 bg-white px-4 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50"
+                      className="brand-link inline-flex items-center rounded-md border border-accent-600/35 bg-white px-4 py-2 text-sm font-semibold hover:bg-accent-50"
                     >
                       Download {item.attachmentName ?? "Attachment"} →
                     </a>

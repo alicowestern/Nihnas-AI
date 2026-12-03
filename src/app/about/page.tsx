@@ -31,7 +31,7 @@ export default async function AboutPage() {
             <div className="max-w-2xl">
               <p className="text-lg leading-8 text-slate-600">{settings.organizationName} is a youth-led educational initiative. We bring free, practical learning to Grade 9–12 students, starting with public high schools in Mekelle.</p>
               <p className="mt-4 text-base leading-7 text-slate-600">Students explore how AI works, how it can support learning, and how to make safer choices online. Our sessions use relatable examples and leave room for questions.</p>
-              <Link href="/team" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-teal-800 underline decoration-accent-500 underline-offset-4">Meet the people behind it <span aria-hidden="true">↗</span></Link>
+              <Link href="/team" className="brand-link mt-6 inline-flex items-center gap-2 text-sm font-semibold underline">Meet the people behind it <span aria-hidden="true">↗</span></Link>
             </div>
           </div>
 

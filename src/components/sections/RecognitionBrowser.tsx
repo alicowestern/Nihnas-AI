@@ -131,7 +131,7 @@ export function RecognitionBrowser({ items }: RecognitionBrowserProps) {
                       href={item.documentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-semibold text-teal-700 hover:underline"
+                      className="brand-link text-sm font-semibold underline"
                     >
                       {isPdf
                         ? "View / Download Recognition PDF →"

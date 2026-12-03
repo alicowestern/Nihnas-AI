@@ -215,7 +215,7 @@ export function AdminShell({
                 onClick={() => setSidebarOpen(false)}
                 className={`block rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-teal-700 text-white"
+                    ? "bg-accent-500 text-navy-950"
                     : "text-slate-300 hover:bg-white/10 hover:text-white"
                 }`}
               >

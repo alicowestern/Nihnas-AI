@@ -48,7 +48,7 @@ export default async function ContactPage() {
                   <dd className="mt-1">
                     <a
                       href={`mailto:${settings.officialEmail}`}
-                      className="font-medium text-teal-700 hover:underline"
+                      className="brand-link font-medium underline"
                     >
                       {settings.officialEmail}
                     </a>
@@ -73,7 +73,7 @@ export default async function ContactPage() {
                               href={channel.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 font-medium text-navy-900 hover:text-teal-700"
+                              className="brand-hover-link inline-flex items-center gap-2 font-medium text-navy-900"
                             >
                               <TelegramIcon className="h-5 w-5 shrink-0" />
                               {channel.label}
@@ -88,7 +88,7 @@ export default async function ContactPage() {
                                   href={channel.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-xs text-teal-700 hover:underline"
+                                  className="brand-link text-xs underline"
                                 >
                                   {channel.url}
                                 </a>

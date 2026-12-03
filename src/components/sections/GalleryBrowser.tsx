@@ -138,7 +138,7 @@ export function GalleryBrowser({ items }: GalleryBrowserProps) {
                     href={item.externalVideoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-block text-sm font-semibold text-teal-700 hover:underline"
+                    className="brand-link mt-2 inline-block text-sm font-semibold underline"
                   >
                     Watch Video →
                   </a>

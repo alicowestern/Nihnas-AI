@@ -115,7 +115,7 @@ export function EventsBrowser({ events }: EventsBrowserProps) {
                     <h2 className="mt-3 text-xl font-bold text-navy-900">
                       <Link
                         href={`/events/${event.slug}`}
-                        className="hover:text-teal-700"
+                        className="brand-hover-link"
                       >
                         {event.title}
                       </Link>

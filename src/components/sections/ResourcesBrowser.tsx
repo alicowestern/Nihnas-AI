@@ -123,7 +123,7 @@ export function ResourcesBrowser({ resources }: ResourcesBrowserProps) {
                     href={resource.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-semibold text-teal-700 hover:underline"
+                    className="brand-link text-sm font-semibold underline"
                   >
                     Download File →
                   </a>

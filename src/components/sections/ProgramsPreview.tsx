@@ -35,7 +35,7 @@ export function ProgramsPreview({ programs }: ProgramsPreviewProps) {
                   <p className="text-xs font-bold uppercase tracking-[0.13em] text-teal-700">{theme.themeLabel}</p>
                   <h3 className="mt-2 text-lg font-bold leading-snug text-navy-950">{theme.title}</h3>
                   <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">{theme.summary}</p>
-                  <Link href={`/programs#${theme.slug}`} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-teal-800 underline decoration-transparent underline-offset-4 transition group-hover:decoration-current">Explore module <span aria-hidden="true">↗</span></Link>
+                  <Link href={`/programs#${theme.slug}`} className="brand-link mt-5 inline-flex items-center gap-2 text-sm font-semibold underline decoration-transparent transition group-hover:decoration-current">Explore module <span aria-hidden="true">↗</span></Link>
                 </div>
               </article>
             ))}

@@ -107,7 +107,7 @@ export function AnnouncementsBrowser({
                 <h2 className="mt-3 text-xl font-bold text-navy-900">
                   <Link
                     href={`/announcements/${item.slug}`}
-                    className="hover:text-teal-700"
+                    className="brand-hover-link"
                   >
                     {item.title}
                   </Link>

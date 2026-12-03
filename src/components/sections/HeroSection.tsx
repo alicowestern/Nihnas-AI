@@ -34,7 +34,7 @@ export function HeroSection({ settings }: HeroSectionProps) {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-400">Our approach</p>
             <p className="mt-3 text-2xl font-semibold leading-snug sm:text-3xl">Understand it. Use it. Stay safe.</p>
             <p className="mt-4 max-w-sm text-sm leading-6 text-slate-200">Practical AI literacy helps students use new tools with confidence and care.</p>
-            <a href="/programs" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white underline decoration-accent-500 underline-offset-4 hover:text-accent-400">
+            <a href="/programs" className="brand-link-inverse mt-6 inline-flex items-center gap-2 text-sm font-semibold underline">
               See what students learn <span aria-hidden="true">↗</span>
             </a>
           </div>

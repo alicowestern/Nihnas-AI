@@ -40,7 +40,7 @@ export function Footer({ settings }: FooterProps) {
               Email:{" "}
               <a
                 href={`mailto:${email}`}
-                className="text-teal-200 underline-offset-4 hover:underline"
+                className="brand-link-inverse underline"
               >
                 {email}
               </a>
@@ -52,7 +52,7 @@ export function Footer({ settings }: FooterProps) {
                   href={channel.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-teal-200 underline-offset-4 hover:underline"
+                  className="brand-link-inverse inline-flex items-center gap-2 underline"
                 >
                   <TelegramIcon className="h-4 w-4 shrink-0" />
                   {channel.label}
@@ -70,7 +70,7 @@ export function Footer({ settings }: FooterProps) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-slate-300 transition-colors hover:text-white"
+                    className="brand-hover-link-inverse text-slate-300"
                   >
                     {link.label}
                   </Link>
@@ -89,7 +89,7 @@ export function Footer({ settings }: FooterProps) {
                   <Link
                     href={link.href}
                     prefetch={link.href.startsWith("/admin") ? false : undefined}
-                    className="text-slate-300 transition-colors hover:text-white"
+                    className="brand-hover-link-inverse text-slate-300"
                   >
                     {link.label}
                   </Link>

@@ -149,7 +149,7 @@ function AdminLoginForm() {
         </div>
 
         <div className="mt-6 border-t border-slate-100 pt-4 text-center">
-          <Link href="/" className="text-xs font-medium text-teal-700 hover:underline">
+          <Link href="/" className="brand-link text-xs font-medium underline">
             ← Return to Public Website
           </Link>
         </div>

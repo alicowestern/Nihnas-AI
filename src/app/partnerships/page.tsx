@@ -50,7 +50,7 @@ export default async function PartnershipsPage() {
                       <Badge variant="teal">{partner.partnerType}</Badge>
                       <h3 className="mt-3 font-bold text-navy-950">{partner.name}</h3>
                       {partner.description ? <p className="mt-2 text-sm text-slate-600">{partner.description}</p> : null}
-                      {partner.websiteUrl ? <a href={partner.websiteUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex text-sm font-semibold text-teal-800 underline underline-offset-4">Visit website ↗</a> : null}
+                      {partner.websiteUrl ? <a href={partner.websiteUrl} target="_blank" rel="noopener noreferrer" className="brand-link mt-3 inline-flex text-sm font-semibold underline">Visit website ↗</a> : null}
                     </article>
                   ))}
                 </div>

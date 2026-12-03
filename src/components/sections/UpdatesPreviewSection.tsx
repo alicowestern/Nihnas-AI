@@ -37,7 +37,7 @@ export function UpdatesPreviewSection({
               </div>
               <Link
                 href="/announcements"
-                className="text-sm font-semibold text-teal-700 hover:text-teal-800"
+                className="brand-link text-sm font-semibold"
               >
                 View all →
               </Link>
@@ -67,7 +67,7 @@ export function UpdatesPreviewSection({
                     <h3 className="mt-3 text-base font-semibold text-navy-900">
                       <Link
                         href={`/announcements/${item.slug}`}
-                        className="hover:text-teal-700"
+                        className="brand-hover-link"
                       >
                         {item.title}
                       </Link>
@@ -93,7 +93,7 @@ export function UpdatesPreviewSection({
               </div>
               <Link
                 href="/events"
-                className="text-sm font-semibold text-teal-700 hover:text-teal-800"
+                className="brand-link text-sm font-semibold"
               >
                 View all →
               </Link>
@@ -119,7 +119,7 @@ export function UpdatesPreviewSection({
                     <h3 className="mt-3 text-base font-semibold text-navy-900">
                       <Link
                         href={`/events/${event.slug}`}
-                        className="hover:text-teal-700"
+                        className="brand-hover-link"
                       >
                         {event.title}
                       </Link>

@@ -79,7 +79,7 @@ async function EventDetailView({
           <div className="mb-6">
             <Link
               href="/events"
-              className="text-sm font-medium text-teal-700 hover:underline"
+              className="brand-link text-sm font-medium underline"
             >
               ← Back to all events
             </Link>

@@ -119,7 +119,7 @@ export function TeamSection({
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${member.fullName} on ${social.platform}`}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-navy-900 transition-colors hover:border-teal-700/30 hover:bg-teal-50 hover:text-teal-800"
+                          className="brand-hover-link inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-navy-900 transition-colors hover:border-accent-600/30 hover:bg-accent-50"
                         >
                           <SocialPlatformIcon platform={social.platform} />
                           <span>{social.platform}</span>

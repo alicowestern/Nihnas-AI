@@ -159,12 +159,7 @@ function getDefaultSettings(isDatabaseConnected: boolean): PublicSiteSettings {
     educationalNotice: organizationInfo.educationalNotice,
     officialEmail: organizationInfo.email,
     officialPhone: null,
-    socialLinks: [
-      ...organizationInfo.socialChannels
-        .filter((channel) => channel.label.toLowerCase() !== "telegram")
-        .map((c) => ({ label: c.label, url: "" })),
-      ...telegramLinks,
-    ],
+    socialLinks: [...telegramLinks],
     logoUrl: "/logo.png",
     heroEyebrow: heroContent.eyebrow,
     heroHeadline: heroContent.headline,
@@ -212,7 +207,7 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
               typeof link.label === "string" &&
               "url" in link &&
               typeof link.url === "string" &&
-              !(link.label.toLowerCase().includes("telegram") && !link.url.trim()) &&
+              Boolean(link.url.trim()) &&
               !telegramLinks.some((official) => official.url === link.url)
           )
         : []),
