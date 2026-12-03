@@ -14,8 +14,9 @@ Copy `.env.example` to `.env.local` and fill in the values from your Supabase Pr
 ## 2. Database Setup & Migrations
 1. Create a new Supabase project.
 2. Open **SQL Editor** in the Supabase dashboard and run:
-   - [0001_initial_schema.sql](file:///c:/Projects/Nihnas%20AI/supabase/migrations/0001_initial_schema.sql) — Creates all tables, role enums, founder protection triggers, content-editor workflow triggers, Row Level Security (RLS) policies, public certificate verification RPC, and `public-media` / `private-records` storage buckets.
-   - [0002_seed_defaults.sql](file:///c:/Projects/Nihnas%20AI/supabase/migrations/0002_seed_defaults.sql) — Seeds default organization settings and the three core proposal learning themes.
+   - [0001_initial_schema.sql](file:///c:/Projects/Nihnas%20AI/supabase/migrations/0001_initial_schema.sql) — Creates all tables, role enums, founder protection triggers, content-editor workflow triggers, Row Level Security (RLS) policies, and `public-media` / `private-records` storage buckets.
+   - [0002_seed_defaults.sql](file:///c:/Projects/Nihnas%20AI/supabase/migrations/0002_seed_defaults.sql) — Seeds default organization settings, three core proposal learning themes, and founding team profiles.
+   - [0003_table_grants.sql](file:///c:/Projects/Nihnas%20AI/supabase/migrations/0003_table_grants.sql) — Grants explicit PostgreSQL role privileges (`anon`, `authenticated`, `service_role`) alongside RLS policies.
 3. Confirm in **Storage** that:
    - `public-media` is **Public**.
    - `private-records` is **Private** (no public read access).
