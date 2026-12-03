@@ -174,27 +174,60 @@ export function RecognitionManagerClient({
   async function handlePublish(id: string) {
     setError(null);
     setNotice(null);
-    const res = await fetch("/api/admin/recognition", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ quickStatus: { id, status: "published" } }),
-    });
-    if (res.ok) {
+    try {
+      const res = await fetch("/api/admin/recognition", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quickStatus: { id, status: "published" } }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Unable to publish recognition.");
+        return;
+      }
       setNotice("Recognition published to the website.");
       await loadRecognitions();
-    } else {
-      const data = await res.json().catch(() => ({}));
-      setError(data.error || "Unable to publish recognition.");
+    } catch {
+      setError("Network error while publishing recognition.");
     }
   }
 
   async function handleArchive(id: string) {
-    const res = await fetch(`/api/admin/recognition?id=${id}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/admin/recognition?id=${id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Unable to archive recognition.");
+        return;
+      }
       setNotice("Recognition entry archived.");
       await loadRecognitions();
+    } catch {
+      setError("Network error while archiving recognition.");
+    }
+  }
+
+  async function handlePermanentDelete(row: RecognitionRow) {
+    if (!window.confirm(`Permanently delete "${row.title}"? This recognition record cannot be recovered.`)) return;
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/admin/recognition?id=${row.id}&hard=true`, {
+        method: "DELETE",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Unable to permanently delete recognition.");
+        return;
+      }
+      setNotice("Recognition record permanently deleted.");
+      await loadRecognitions();
+    } catch {
+      setError("Network error while deleting recognition.");
     }
   }
 
@@ -428,6 +461,15 @@ export function RecognitionManagerClient({
                         className="rounded border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50"
                       >
                         Archive
+                      </button>
+                    ) : null}
+                    {canArchive ? (
+                      <button
+                        type="button"
+                        onClick={() => void handlePermanentDelete(row)}
+                        className="rounded border border-red-300 px-3 py-1 text-xs font-semibold text-red-800 hover:bg-red-50"
+                      >
+                        Delete permanently
                       </button>
                     ) : null}
                   </div>

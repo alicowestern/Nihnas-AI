@@ -244,27 +244,61 @@ export function EventsManagerClient({
   async function handlePublish(id: string) {
     setError(null);
     setNotice(null);
-    const res = await fetch("/api/admin/content", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ entity: "events", quickStatus: { id, status: "published" } }),
-    });
-    if (res.ok) {
+    try {
+      const res = await fetch("/api/admin/content", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entity: "events", quickStatus: { id, status: "published" } }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Unable to publish event.");
+        return;
+      }
       setNotice("Event published to the website.");
       await loadEvents();
-    } else {
-      const data = await res.json().catch(() => ({}));
-      setError(data.error || "Unable to publish event.");
+    } catch {
+      setError("Network error while publishing event.");
     }
   }
 
   async function handleArchive(id: string) {
-    const res = await fetch(`/api/admin/content?entity=events&id=${id}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/admin/content?entity=events&id=${id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Unable to archive event.");
+        return;
+      }
       setNotice("Event archived.");
       await loadEvents();
+    } catch {
+      setError("Network error while archiving event.");
+    }
+  }
+
+  async function handlePermanentDelete(event: EventRow) {
+    if (!window.confirm(`Permanently delete "${event.title}"? This cannot be undone. Events with registrations may be protected.`)) return;
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(
+        `/api/admin/content?entity=events&id=${event.id}&hard=true`,
+        { method: "DELETE" }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Unable to permanently delete event.");
+        return;
+      }
+      setNotice("Event permanently deleted.");
+      await loadEvents();
+    } catch {
+      setError("Network error while deleting event.");
     }
   }
 
@@ -609,6 +643,15 @@ export function EventsManagerClient({
                         className="rounded border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50"
                       >
                         Archive
+                      </button>
+                    ) : null}
+                    {canArchive ? (
+                      <button
+                        type="button"
+                        onClick={() => void handlePermanentDelete(ev)}
+                        className="rounded border border-red-300 px-3 py-1 text-xs font-semibold text-red-800 hover:bg-red-50"
+                      >
+                        Delete permanently
                       </button>
                     ) : null}
                   </div>

@@ -387,6 +387,28 @@ export function ContentCrudClient({
     }
   }
 
+  async function handlePermanentDelete(row: RecordRow) {
+    const label = String(row.title ?? row.full_name ?? "this item");
+    if (!window.confirm(`Permanently delete "${label}"? This cannot be undone.`)) return;
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(
+        `/api/admin/content?entity=${entity}&id=${row.id}&hard=true`,
+        { method: "DELETE" }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Unable to permanently delete record.");
+        return;
+      }
+      setNotice("Record permanently deleted.");
+      await loadItems();
+    } catch {
+      setError("Network error while deleting record.");
+    }
+  }
+
   return (
     <div className="grid gap-8 lg:grid-cols-12">
       <div className="lg:col-span-5">
@@ -838,6 +860,15 @@ export function ContentCrudClient({
                           className="rounded border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50"
                         >
                           Archive
+                        </button>
+                      ) : null}
+                      {canArchive ? (
+                        <button
+                          type="button"
+                          onClick={() => void handlePermanentDelete(row)}
+                          className="rounded border border-red-300 px-3 py-1 text-xs font-semibold text-red-800 hover:bg-red-50"
+                        >
+                          Delete permanently
                         </button>
                       ) : null}
                     </div>

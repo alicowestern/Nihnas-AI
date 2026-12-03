@@ -205,10 +205,13 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Database not configured." }, { status: 503 });
   }
 
-  const { error } = await supabase
-    .from("school_recognitions")
-    .update({ status: "archived", updated_by: auth.admin.id })
-    .eq("id", id);
+  const hard = searchParams.get("hard") === "true";
+  const { error } = hard
+    ? await supabase.from("school_recognitions").delete().eq("id", id)
+    : await supabase
+        .from("school_recognitions")
+        .update({ status: "archived", updated_by: auth.admin.id })
+        .eq("id", id);
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
@@ -218,7 +221,7 @@ export async function DELETE(request: Request) {
     actorId: auth.admin.id,
     actorEmail: auth.admin.email,
     actorRole: auth.admin.role,
-    action: "archive_school_recognition",
+    action: hard ? "delete_school_recognition" : "archive_school_recognition",
     entityType: "school_recognitions",
     entityId: id,
   });
