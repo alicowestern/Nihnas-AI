@@ -1,8 +1,20 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
+import {
+  foundingTeam,
+  heroContent,
+  learningThemes,
+  organizationInfo,
+  pilotPlanSummary,
+  officialSocialLinks,
+} from "@/data/siteContent";
+import { getPublicStorageUrl } from "@/lib/supabase/env";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
 
-const PUBLIC_REVALIDATE_SECONDS = 60;
+// Use a 30-minute fallback TTL to preserve free-tier cache write quotas;
+// admin portal mutations still expire tags immediately via revalidateTag.
+const PUBLIC_REVALIDATE_SECONDS = 1800;
 
 function createCachedPublicQuery<T>(
   keyPart: string,
@@ -14,16 +26,6 @@ function createCachedPublicQuery<T>(
     revalidate: PUBLIC_REVALIDATE_SECONDS,
   });
 }
-import {
-  foundingTeam,
-  heroContent,
-  learningThemes,
-  organizationInfo,
-  pilotPlanSummary,
-  officialSocialLinks,
-} from "@/data/siteContent";
-import { getPublicStorageUrl } from "@/lib/supabase/env";
-import { createSupabasePublicClient } from "@/lib/supabase/server";
 
 export interface PublicSiteSettings {
   organizationName: string;

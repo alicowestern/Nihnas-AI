@@ -18,14 +18,14 @@ Use Node.js 22 or newer. The repository declares Node `>=22` in `package.json`, 
 
 ## Cloudflare Workers setup
 
-The adapter configuration uses the recommended small-site cache combination:
+The adapter configuration uses the free-tier-compatible Cloudflare cache combination:
 
-- R2 incremental cache for Next.js build/data cache entries.
-- Durable Object queue for time-based revalidation.
-- D1 tag cache so `revalidateTag` and `revalidatePath` propagate across Worker instances.
+- Workers KV incremental cache (`NEXT_INC_CACHE_KV`) for Next.js build/data cache entries (avoiding R2 billing onboarding; R2 can be swapped in anytime).
+- SQLite Durable Object queue (`new_sqlite_classes: ["DOQueueHandler"]`) for time-based revalidation.
+- D1 tag cache (`NEXT_TAG_CACHE_D1`) so `revalidateTag` propagates across Worker instances.
 - A self service binding required by the adapter.
 
-These resources are for Next.js cache state only. Supabase remains the app database and user-upload storage. The Cloudflare configuration intentionally contains placeholders for R2 bucket and D1 database IDs; replace them with resources in the target account before preview/deploy. Provision resources in Cloudflare; do not point Next cache data at the user media buckets.
+These resources are for Next.js cache state only. Supabase remains the app database and user-upload storage. `wrangler.jsonc` is wired to the provisioned KV namespace and D1 database IDs and target Worker origin.
 
 ### Cloudflare environment checklist
 

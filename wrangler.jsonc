@@ -14,10 +14,10 @@
       "service": "nihnas-ai"
     }
   ],
-  "r2_buckets": [
+  "kv_namespaces": [
     {
-      "binding": "NEXT_INC_CACHE_R2_BUCKET",
-      "bucket_name": "nihnas-ai-next-cache-replace-before-deploy"
+      "binding": "NEXT_INC_CACHE_KV",
+      "id": "c8c9ae9b1813434e8827b0910126f414"
     }
   ],
   "durable_objects": {
@@ -38,11 +38,13 @@
     {
       "binding": "NEXT_TAG_CACHE_D1",
       "database_name": "nihnas-ai-next-cache",
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "59269f43-8a09-45b1-ae23-e1898e768678"
     }
   ],
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://replace-before-deploy.example",
+    "NEXT_PUBLIC_SITE_URL": "https://nihnas-ai.alicox2024.workers.dev",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://vpjickhpsjltxgomsfej.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_M0EjzV5HCwcmwgL937zoVg_cpweXcrm",
     "TRUSTED_CLIENT_IP_HEADER": "cf-connecting-ip"
   }
 }
