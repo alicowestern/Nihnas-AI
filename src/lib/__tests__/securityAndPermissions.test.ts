@@ -5,6 +5,7 @@ import {
   validateAdminUserChange,
 } from "@/lib/auth/permissions";
 import { checkRateLimit, resetRateLimiterForTests } from "@/lib/security/rateLimit";
+import { escapeCsvCell } from "@/lib/security/csv";
 import {
   adminRecognitionSchema,
   buildRegistrationDedupeKey,
@@ -91,6 +92,15 @@ describe("RBAC permissions and founder protection", () => {
 });
 
 describe("Public form, certificate, and upload validation", () => {
+  it("escapes CSV syntax and neutralizes spreadsheet formulas", () => {
+    expect(escapeCsvCell('=HYPERLINK("https://example.org")')).toBe(
+      `"'=HYPERLINK(""https://example.org"")"`
+    );
+    expect(escapeCsvCell("  +SUM(A1:A2)")).toBe("'  +SUM(A1:A2)");
+    expect(escapeCsvCell("Mekelle, Tigray")).toBe('"Mekelle, Tigray"');
+    expect(escapeCsvCell("Ordinary value")).toBe("Ordinary value");
+  });
+
   it("requires consent and at least one contact method for student registration", () => {
     const missingConsent = eventRegistrationSchema.safeParse({
       eventId: "11111111-1111-4111-8111-111111111111",

@@ -40,19 +40,26 @@ export async function GET() {
     return NextResponse.json({ error: "Database not configured." }, { status: 503 });
   }
 
-  const { data: settings } = await supabase
+  const { data: settings, error: settingsError } = await supabase
     .from("site_settings")
     .select("*")
     .eq("id", "default")
     .maybeSingle();
 
   let adminUsers: unknown[] = [];
+  let usersError: { message: string } | null = null;
   if (hasCapability(auth.admin.role, "manage_users")) {
-    const { data: users } = await supabase
+    const { data: users, error } = await supabase
       .from("admin_users")
       .select("id, email, full_name, role, is_active, created_at")
       .order("created_at", { ascending: true });
     adminUsers = users ?? [];
+    usersError = error;
+  }
+
+  const queryError = settingsError ?? usersError;
+  if (queryError) {
+    return NextResponse.json({ error: queryError.message }, { status: 500 });
   }
 
   return NextResponse.json({
@@ -249,7 +256,17 @@ export async function POST(request: Request) {
     .single();
 
   if (profileErr) {
-    return NextResponse.json({ error: profileErr.message }, { status: 400 });
+    const { error: cleanupError } = await adminClient.auth.admin.deleteUser(
+      createdAuth.user.id
+    );
+    return NextResponse.json(
+      {
+        error: cleanupError
+          ? "Admin profile creation failed, and the temporary auth account could not be removed. Contact the system administrator."
+          : profileErr.message,
+      },
+      { status: cleanupError ? 500 : 400 }
+    );
   }
 
   await recordAuditLog({

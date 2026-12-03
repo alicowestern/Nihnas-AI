@@ -44,7 +44,7 @@ export function SchoolsActivityClient({
 
   const loadRecords = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/schools-reports");
+      const res = await fetch("/api/admin/schools-reports?view=schools");
       const data = await res.json();
       if (!res.ok) setError(data.error || "Failed to load records.");
       else setRecords(data.schools ?? []);
@@ -58,7 +58,7 @@ export function SchoolsActivityClient({
   useEffect(() => {
     if (initialRecords !== undefined) return;
     let active = true;
-    fetch("/api/admin/schools-reports")
+    fetch("/api/admin/schools-reports?view=schools")
       .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
       .then(({ ok, data }) => {
         if (!active) return;
@@ -125,16 +125,26 @@ export function SchoolsActivityClient({
   }
 
   async function toggleArchive(row: SchoolRecordRow) {
-    const res = await fetch("/api/admin/schools-reports", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        kind: "school_archive",
-        id: row.id,
-        isArchived: !row.is_archived,
-      }),
-    });
-    if (res.ok) await loadRecords();
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/schools-reports", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "school_archive",
+          id: row.id,
+          isArchived: !row.is_archived,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Unable to update school record.");
+        return;
+      }
+      await loadRecords();
+    } catch {
+      setError("Network error while updating school record.");
+    }
   }
 
   return (

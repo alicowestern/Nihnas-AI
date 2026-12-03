@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { recordAuditLog } from "@/lib/audit";
 import { requireAdminApi } from "@/lib/auth/requireAdmin";
+import { escapeCsvCell } from "@/lib/security/csv";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const updateStatusSchema = z.object({
@@ -9,14 +10,6 @@ const updateStatusSchema = z.object({
   submissionStatus: z.enum(["pending", "approved", "rejected", "waitlisted"]),
   reviewerNotes: z.string().trim().max(500).optional().default(""),
 });
-
-function escapeCsv(value: unknown): string {
-  const str = String(value ?? "");
-  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
 
 export async function GET(request: Request) {
   const auth = await requireAdminApi("manage_registrations");
@@ -85,15 +78,15 @@ export async function GET(request: Request) {
     const csvLines = rows.map((row) => {
       const ev = row.events as { title?: string } | null;
       return [
-        escapeCsv(ev?.title ?? ""),
-        escapeCsv(row.student_full_name),
-        escapeCsv(row.grade_level),
-        escapeCsv(row.school_name),
-        escapeCsv(row.contact_email ?? ""),
-        escapeCsv(row.contact_phone ?? ""),
-        escapeCsv(row.parent_guardian_contact ?? ""),
-        escapeCsv(row.submission_status),
-        escapeCsv(row.created_at),
+        escapeCsvCell(ev?.title ?? ""),
+        escapeCsvCell(row.student_full_name),
+        escapeCsvCell(row.grade_level),
+        escapeCsvCell(row.school_name),
+        escapeCsvCell(row.contact_email ?? ""),
+        escapeCsvCell(row.contact_phone ?? ""),
+        escapeCsvCell(row.parent_guardian_contact ?? ""),
+        escapeCsvCell(row.submission_status),
+        escapeCsvCell(row.created_at),
       ].join(",");
     });
 

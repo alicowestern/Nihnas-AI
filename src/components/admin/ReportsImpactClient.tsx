@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
 
 interface ReportsResponse {
+  error?: string;
   summary: {
     schoolsReached: number;
     sessionsConducted: number;
@@ -46,7 +47,7 @@ export function ReportsImpactClient({
 } = {}) {
   const [data, setData] = useState<ReportsResponse | null>(initialData ?? null);
   const [loading, setLoading] = useState(initialData === undefined);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialData?.error ?? null);
 
   const [metricKey, setMetricKey] = useState("");
   const [label, setLabel] = useState("");
@@ -129,20 +130,40 @@ export function ReportsImpactClient({
   }
 
   async function toggleMetricPublish(id: string, current: boolean) {
-    await fetch("/api/admin/schools-reports", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        kind: "impact_metric_toggle",
-        id,
-        isPublished: !current,
-      }),
-    });
-    await loadReports();
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/schools-reports", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "impact_metric_toggle",
+          id,
+          isPublished: !current,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(json.error || "Unable to update metric visibility.");
+        return;
+      }
+      await loadReports();
+    } catch {
+      setError("Network error while updating metric visibility.");
+    }
   }
 
   if (loading) {
     return null;
+  }
+
+  if (data?.error) {
+    return (
+      <StateNotice
+        variant="error"
+        title="Unable to load verified reports"
+        description={data.error}
+      />
+    );
   }
 
   if (!data) {

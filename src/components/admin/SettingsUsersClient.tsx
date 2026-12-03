@@ -27,6 +27,7 @@ interface ContactMessageRow {
 }
 
 interface SettingsBundle {
+  error?: string;
   settings: Record<string, string | null> | null;
   adminUsers: AdminUserRow[];
   messages: ContactMessageRow[];
@@ -209,30 +210,54 @@ export function SettingsUsersClient({
 
   async function toggleUserActive(user: AdminUserRow) {
     setError(null);
-    const res = await fetch("/api/admin/settings", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        section: "admin_user",
-        data: { id: user.id, isActive: !user.is_active },
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) setError(data.error || "Action blocked.");
-    else await loadAll();
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          section: "admin_user",
+          data: { id: user.id, isActive: !user.is_active },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Action blocked.");
+      else await loadAll();
+    } catch {
+      setError("Network error while updating admin account.");
+    }
   }
 
   async function updateMessageStatus(id: string, status: "reviewed" | "archived") {
-    await fetch("/api/admin/schools-reports", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind: "contact_message", data: { id, status } }),
-    });
-    await loadAll();
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/schools-reports", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "contact_message", data: { id, status } }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Unable to update inquiry status.");
+        return;
+      }
+      await loadAll();
+    } catch {
+      setError("Network error while updating inquiry status.");
+    }
   }
 
   if (loading) {
     return null;
+  }
+
+  if (initialData?.error) {
+    return (
+      <StateNotice
+        variant="error"
+        title="Unable to load admin settings"
+        description={initialData.error}
+      />
+    );
   }
 
   return (

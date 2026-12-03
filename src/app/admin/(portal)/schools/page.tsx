@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import { SchoolsActivityClient } from "@/components/admin/SchoolsActivityClient";
-import { fetchAdminSchoolsAndReports } from "@/lib/admin/initialData";
+import { fetchAdminSchoolRecords } from "@/lib/admin/initialData";
 import { requireAdminPage } from "@/lib/auth/requireAdmin";
 
 async function AdminSchoolsContent() {
   await requireAdminPage("manage_schools_reports");
-  const data = await fetchAdminSchoolsAndReports();
+  const records = await fetchAdminSchoolRecords();
 
-  return <SchoolsActivityClient initialRecords={data.schools} />;
+  return <SchoolsActivityClient initialRecords={records} />;
 }
 
 export default function AdminSchoolsPage() {

@@ -83,13 +83,21 @@ export function RegistrationsManagerClient({
     id: string,
     submissionStatus: "pending" | "approved" | "rejected" | "waitlisted"
   ) {
-    const res = await fetch("/api/admin/registrations", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, submissionStatus }),
-    });
-    if (res.ok) {
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/registrations", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, submissionStatus }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Unable to update registration status.");
+        return;
+      }
       await loadRegistrations();
+    } catch {
+      setError("Network error while updating registration status.");
     }
   }
 

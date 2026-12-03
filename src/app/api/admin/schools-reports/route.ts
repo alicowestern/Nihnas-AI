@@ -37,6 +37,16 @@ export async function GET(request: Request) {
     return NextResponse.json({ messages: data ?? [] });
   }
 
+  if (view === "schools") {
+    const { data, error } = await supabase
+      .from("schools_activity_records")
+      .select("*")
+      .order("session_date", { ascending: false });
+
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ schools: data ?? [] });
+  }
+
   const [schoolsRes, metricsRes, regsRes, recognitionsRes] = await Promise.all([
     supabase
       .from("schools_activity_records")
@@ -53,6 +63,16 @@ export async function GET(request: Request) {
       .from("school_recognitions")
       .select("id, status"),
   ]);
+
+  const queryError = [
+    schoolsRes.error,
+    metricsRes.error,
+    regsRes.error,
+    recognitionsRes.error,
+  ].find(Boolean);
+  if (queryError) {
+    return NextResponse.json({ error: queryError.message }, { status: 500 });
+  }
 
   const schools = schoolsRes.data ?? [];
   const activeSchools = schools.filter((s) => !s.is_archived);
