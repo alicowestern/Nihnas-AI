@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "@fontsource/plus-jakarta-sans/400.css";
 import "@fontsource/plus-jakarta-sans/500.css";
 import "@fontsource/plus-jakarta-sans/600.css";
@@ -6,11 +7,11 @@ import "@fontsource/plus-jakarta-sans/700.css";
 import "@fontsource/noto-sans-ethiopic/400.css";
 import "@fontsource/noto-sans-ethiopic/600.css";
 import "@fontsource/noto-sans-ethiopic/700.css";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
-import { PublicFooterGate } from "@/components/layout/PublicFooterGate";
+import {
+  PublicSiteFooter,
+  PublicSiteHeader,
+} from "@/components/layout/PublicSiteChrome";
 import { organizationInfo } from "@/data/siteContent";
-import { getPublicSiteSettings } from "@/lib/data/publicQueries";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,17 +26,24 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const settings = await getPublicSiteSettings();
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
       <body className="flex min-h-full flex-col bg-white text-slate-900">
-        <Header logoUrl={settings.logoUrl} orgName={settings.organizationName} />
+        <Suspense
+          fallback={
+            <header
+              aria-hidden="true"
+              className="sticky top-0 z-40 h-[72px] border-b border-slate-200 bg-white"
+            />
+          }
+        >
+          <PublicSiteHeader />
+        </Suspense>
         <main className="flex-1">{children}</main>
-        <PublicFooterGate>
-          <Footer settings={settings} />
-        </PublicFooterGate>
+        <Suspense fallback={null}>
+          <PublicSiteFooter />
+        </Suspense>
       </body>
     </html>
   );
