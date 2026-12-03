@@ -20,9 +20,13 @@ interface SchoolRecordRow {
   is_archived: boolean;
 }
 
-export function SchoolsActivityClient() {
-  const [records, setRecords] = useState<SchoolRecordRow[]>([]);
-  const [loading, setLoading] = useState(true);
+export function SchoolsActivityClient({
+  initialRecords,
+}: {
+  initialRecords?: SchoolRecordRow[];
+} = {}) {
+  const [records, setRecords] = useState<SchoolRecordRow[]>(initialRecords ?? []);
+  const [loading, setLoading] = useState(initialRecords === undefined);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -52,6 +56,7 @@ export function SchoolsActivityClient() {
   }, []);
 
   useEffect(() => {
+    if (initialRecords !== undefined) return;
     let active = true;
     fetch("/api/admin/schools-reports")
       .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
@@ -69,7 +74,7 @@ export function SchoolsActivityClient() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialRecords]);
 
   async function handleSave(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -275,7 +280,7 @@ export function SchoolsActivityClient() {
             />
           </div>
 
-          <Button type="submit" variant="primary" size="md" className="w-full">
+          <Button type="submit" variant="primary" size="md" disabled={saving} className="w-full">
             {saving ? "Saving..." : "Record School Session"}
           </Button>
         </form>
@@ -288,9 +293,7 @@ export function SchoolsActivityClient() {
           </h2>
 
           <div className="mt-4 space-y-3">
-            {loading ? (
-              <StateNotice variant="loading" title="Loading records..." description="Please wait." />
-            ) : records.length === 0 ? (
+            {loading ? null : records.length === 0 ? (
               <StateNotice
                 variant="empty"
                 title="No school session records yet"

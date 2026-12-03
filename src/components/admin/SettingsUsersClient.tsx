@@ -26,30 +26,54 @@ interface ContactMessageRow {
   created_at: string;
 }
 
-export function SettingsUsersClient({ adminRole }: { adminRole: AdminRole }) {
-  const [loading, setLoading] = useState(true);
+interface SettingsBundle {
+  settings: Record<string, string | null> | null;
+  adminUsers: AdminUserRow[];
+  messages: ContactMessageRow[];
+  canManageUsers: boolean;
+  canEditSettings: boolean;
+}
+
+export function SettingsUsersClient({
+  adminRole,
+  initialData,
+}: {
+  adminRole: AdminRole;
+  initialData?: SettingsBundle;
+}) {
+  const [loading, setLoading] = useState(initialData === undefined);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [creatingUser, setCreatingUser] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const [canManageUsers, setCanManageUsers] = useState(false);
-  const [canEditSettings, setCanEditSettings] = useState(false);
-  const [adminUsers, setAdminUsers] = useState<AdminUserRow[]>([]);
-  const [messages, setMessages] = useState<ContactMessageRow[]>([]);
+  const [canManageUsers, setCanManageUsers] = useState(initialData?.canManageUsers ?? false);
+  const [canEditSettings, setCanEditSettings] = useState(initialData?.canEditSettings ?? false);
+  const [adminUsers, setAdminUsers] = useState<AdminUserRow[]>(initialData?.adminUsers ?? []);
+  const [messages, setMessages] = useState<ContactMessageRow[]>(initialData?.messages ?? []);
 
   // Site settings state
-  const [organizationName, setOrganizationName] = useState("ንሕናስ AI");
-  const [tagline, setTagline] = useState("");
-  const [subtitle, setSubtitle] = useState("");
-  const [location, setLocation] = useState("");
-  const [expansionNote, setExpansionNote] = useState("");
-  const [educationalNotice, setEducationalNotice] = useState("");
-  const [officialEmail, setOfficialEmail] = useState("");
-  const [officialPhone, setOfficialPhone] = useState("");
-  const [logoPath, setLogoPath] = useState<string | null>(null);
-  const [heroEyebrow, setHeroEyebrow] = useState("");
-  const [heroHeadline, setHeroHeadline] = useState("");
-  const [heroSupportingText, setHeroSupportingText] = useState("");
-  const [heroImagePath, setHeroImagePath] = useState<string | null>(null);
+  const [organizationName, setOrganizationName] = useState(
+    initialData?.settings?.organization_name ?? "ንሕናስ AI"
+  );
+  const [tagline, setTagline] = useState(initialData?.settings?.tagline ?? "");
+  const [subtitle, setSubtitle] = useState(initialData?.settings?.subtitle ?? "");
+  const [location, setLocation] = useState(initialData?.settings?.location ?? "");
+  const [expansionNote, setExpansionNote] = useState(initialData?.settings?.expansion_note ?? "");
+  const [educationalNotice, setEducationalNotice] = useState(
+    initialData?.settings?.educational_notice ?? ""
+  );
+  const [officialEmail, setOfficialEmail] = useState(initialData?.settings?.official_email ?? "");
+  const [officialPhone, setOfficialPhone] = useState(initialData?.settings?.official_phone ?? "");
+  const [logoPath, setLogoPath] = useState<string | null>(initialData?.settings?.logo_path ?? null);
+  const [heroEyebrow, setHeroEyebrow] = useState(initialData?.settings?.hero_eyebrow ?? "");
+  const [heroHeadline, setHeroHeadline] = useState(initialData?.settings?.hero_headline ?? "");
+  const [heroSupportingText, setHeroSupportingText] = useState(
+    initialData?.settings?.hero_supporting_text ?? ""
+  );
+  const [heroImagePath, setHeroImagePath] = useState<string | null>(
+    initialData?.settings?.hero_image_path ?? null
+  );
 
   // New user state (Founder only)
   const [newEmail, setNewEmail] = useState("");
@@ -99,6 +123,7 @@ export function SettingsUsersClient({ adminRole }: { adminRole: AdminRole }) {
   }, [adminRole]);
 
   useEffect(() => {
+    if (initialData !== undefined) return;
     let active = true;
     async function init() {
       if (!active) return;
@@ -108,63 +133,77 @@ export function SettingsUsersClient({ adminRole }: { adminRole: AdminRole }) {
     return () => {
       active = false;
     };
-  }, [loadAll]);
+  }, [initialData, loadAll]);
 
   async function handleSaveSettings(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setSavingSettings(true);
     setError(null);
     setNotice(null);
 
-    const res = await fetch("/api/admin/settings", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        section: "site_settings",
-        data: {
-          organizationName,
-          tagline,
-          subtitle,
-          location,
-          expansionNote,
-          educationalNotice,
-          officialEmail,
-          officialPhone: officialPhone || null,
-          logoPath,
-          heroEyebrow,
-          heroHeadline,
-          heroSupportingText,
-          heroImagePath,
-        },
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) setError(data.error || "Unable to save settings.");
-    else setNotice("Website settings updated.");
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          section: "site_settings",
+          data: {
+            organizationName,
+            tagline,
+            subtitle,
+            location,
+            expansionNote,
+            educationalNotice,
+            officialEmail,
+            officialPhone: officialPhone || null,
+            logoPath,
+            heroEyebrow,
+            heroHeadline,
+            heroSupportingText,
+            heroImagePath,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Unable to save settings.");
+      else setNotice("Website settings updated.");
+    } catch {
+      setError("Network error while updating website settings.");
+    } finally {
+      setSavingSettings(false);
+    }
   }
 
   async function handleCreateUser(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setCreatingUser(true);
     setError(null);
     setNotice(null);
 
-    const res = await fetch("/api/admin/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: newEmail,
-        fullName: newName,
-        role: newRole,
-        temporaryPassword: newPassword,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) setError(data.error || "Unable to create admin user.");
-    else {
-      setNotice(`Admin account created for ${data.user.email}.`);
-      setNewEmail("");
-      setNewName("");
-      setNewPassword("");
-      await loadAll();
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: newEmail,
+          fullName: newName,
+          role: newRole,
+          temporaryPassword: newPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Unable to create admin user.");
+      else {
+        setNotice(`Admin account created for ${data.user.email}.`);
+        setNewEmail("");
+        setNewName("");
+        setNewPassword("");
+        await loadAll();
+      }
+    } catch {
+      setError("Network error while creating admin user.");
+    } finally {
+      setCreatingUser(false);
     }
   }
 
@@ -193,9 +232,7 @@ export function SettingsUsersClient({ adminRole }: { adminRole: AdminRole }) {
   }
 
   if (loading) {
-    return (
-      <StateNotice variant="loading" title="Loading settings..." description="Please wait." />
-    );
+    return null;
   }
 
   return (
@@ -310,8 +347,8 @@ export function SettingsUsersClient({ adminRole }: { adminRole: AdminRole }) {
             />
           </div>
 
-          <Button type="submit" variant="primary" size="md">
-            Save Website Settings
+          <Button type="submit" variant="primary" size="md" disabled={savingSettings}>
+            {savingSettings ? "Saving..." : "Save Website Settings"}
           </Button>
         </form>
       ) : (
@@ -377,8 +414,8 @@ export function SettingsUsersClient({ adminRole }: { adminRole: AdminRole }) {
                 className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
-            <Button type="submit" variant="secondary" size="md" className="w-full">
-              Create Admin Account
+            <Button type="submit" variant="secondary" size="md" disabled={creatingUser} className="w-full">
+              {creatingUser ? "Creating..." : "Create Admin Account"}
             </Button>
           </form>
 

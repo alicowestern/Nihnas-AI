@@ -52,6 +52,7 @@ export function FileUploadField({
     } catch {
       setError("Network error during upload.");
     } finally {
+      event.target.value = "";
       setUploading(false);
     }
   }

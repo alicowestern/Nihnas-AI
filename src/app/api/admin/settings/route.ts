@@ -1,4 +1,3 @@
-import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { recordAuditLog } from "@/lib/audit";
@@ -8,6 +7,7 @@ import {
   validateAdminUserChange,
 } from "@/lib/auth/permissions";
 import { requireAdminApi } from "@/lib/auth/requireAdmin";
+import { revalidatePublicContent } from "@/lib/cache/revalidatePublic";
 import {
   adminRoleSchema,
   adminSiteSettingsSchema,
@@ -119,8 +119,7 @@ export async function PATCH(request: Request) {
       entityId: "default",
     });
 
-    revalidateTag("public-site", "max");
-    revalidateTag("site-settings", "max");
+    revalidatePublicContent(["site-settings"], ["/", "/about", "/contact", "/team"]);
     return NextResponse.json({ settings: data });
   }
 

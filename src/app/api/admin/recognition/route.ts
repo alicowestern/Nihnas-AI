@@ -1,10 +1,15 @@
-import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { recordAuditLog } from "@/lib/audit";
 import { canSetContentStatus } from "@/lib/auth/permissions";
 import { requireAdminApi } from "@/lib/auth/requireAdmin";
-import { adminRecognitionSchema } from "@/lib/security/validation";
+import { revalidatePublicContent } from "@/lib/cache/revalidatePublic";
+import { adminRecognitionSchema, contentStatusSchema } from "@/lib/security/validation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+function revalidateRecognition() {
+  revalidatePublicContent(["recognitions"], ["/", "/recognition"]);
+}
 
 export async function GET() {
   const auth = await requireAdminApi("edit_content");
@@ -40,6 +45,57 @@ async function upsertRecognition(request: Request, mode: "create" | "update") {
   if (!auth.ok) return auth.response;
 
   const body = await request.json().catch(() => null);
+
+  if (mode === "update" && body && typeof body === "object" && "quickStatus" in body) {
+    const quickParsed = z
+      .object({ id: z.string().uuid(), status: contentStatusSchema })
+      .safeParse((body as { quickStatus?: unknown }).quickStatus);
+    if (!quickParsed.success) {
+      return NextResponse.json({ error: "Invalid recognition status update." }, { status: 400 });
+    }
+    if (!canSetContentStatus(auth.admin.role, quickParsed.data.status)) {
+      return NextResponse.json(
+        { error: "An Administrator or Founder must publish or archive recognitions." },
+        { status: 403 }
+      );
+    }
+
+    const supabase = await createSupabaseServerClient();
+    if (!supabase) {
+      return NextResponse.json({ error: "Database not configured." }, { status: 503 });
+    }
+
+    const { data, error } = await supabase
+      .from("school_recognitions")
+      .update({
+        status: quickParsed.data.status,
+        updated_by: auth.admin.id,
+        ...(quickParsed.data.status === "published"
+          ? { published_at: new Date().toISOString() }
+          : {}),
+      })
+      .eq("id", quickParsed.data.id)
+      .select("*")
+      .single();
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    await recordAuditLog({
+      actorId: auth.admin.id,
+      actorEmail: auth.admin.email,
+      actorRole: auth.admin.role,
+      action: "status_school_recognition",
+      entityType: "school_recognitions",
+      entityId: data.id,
+      details: { status: data.status },
+    });
+
+    revalidateRecognition();
+    return NextResponse.json({ item: data });
+  }
+
   const parsed = adminRecognitionSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
@@ -106,8 +162,7 @@ async function upsertRecognition(request: Request, mode: "create" | "update") {
       details: { status: data.status, issuingSchool: data.issuing_school_or_org },
     });
 
-    revalidateTag("public-site", "max");
-    revalidateTag("recognitions", "max");
+    revalidateRecognition();
     return NextResponse.json({ item: data });
   }
 
@@ -131,8 +186,7 @@ async function upsertRecognition(request: Request, mode: "create" | "update") {
     details: { status: data.status, issuingSchool: data.issuing_school_or_org },
   });
 
-  revalidateTag("public-site", "max");
-  revalidateTag("recognitions", "max");
+  revalidateRecognition();
   return NextResponse.json({ item: data }, { status: 201 });
 }
 
@@ -169,7 +223,6 @@ export async function DELETE(request: Request) {
     entityId: id,
   });
 
-  revalidateTag("public-site", "max");
-  revalidateTag("recognitions", "max");
+  revalidateRecognition();
   return NextResponse.json({ ok: true });
 }

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
 import { canSetContentStatus, hasCapability, type AdminRole, type ContentStatus } from "@/lib/auth/permissions";
+import { getPublicStorageUrl } from "@/lib/supabase/env";
 
 export type CrudEntityKind =
   | "pages"
@@ -15,12 +16,13 @@ export type CrudEntityKind =
   | "resources"
   | "gallery";
 
+type RecordRow = Record<string, unknown> & { id: string; status: ContentStatus };
+
 interface ContentCrudClientProps {
   entity: CrudEntityKind;
   adminRole: AdminRole;
+  initialItems?: RecordRow[];
 }
-
-type RecordRow = Record<string, unknown> & { id: string; status: ContentStatus };
 
 const STATUS_OPTIONS: ContentStatus[] = [
   "draft",
@@ -30,22 +32,31 @@ const STATUS_OPTIONS: ContentStatus[] = [
 ];
 
 function slugify(value: string): string {
-  return value
+  const clean = value
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+  return clean.length >= 2 ? clean : `item-${Date.now().toString(36)}`;
 }
 
-export function ContentCrudClient({ entity, adminRole }: ContentCrudClientProps) {
-  const [items, setItems] = useState<RecordRow[]>([]);
-  const [loading, setLoading] = useState(true);
+export function ContentCrudClient({
+  entity,
+  adminRole,
+  initialItems,
+}: ContentCrudClientProps) {
+  const canPublish = hasCapability(adminRole, "publish_content");
+  const canArchive = hasCapability(adminRole, "archive_or_delete_content");
+  const defaultStatus: ContentStatus = canPublish ? "published" : "draft";
+
+  const [items, setItems] = useState<RecordRow[]>(initialItems ?? []);
+  const [loading, setLoading] = useState(initialItems === undefined);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [status, setStatus] = useState<ContentStatus>("draft");
+  const [status, setStatus] = useState<ContentStatus>(defaultStatus);
 
   // Shared / entity-specific form fields
   const [title, setTitle] = useState("");
@@ -66,9 +77,6 @@ export function ContentCrudClient({ entity, adminRole }: ContentCrudClientProps)
   const [socialLinksText, setSocialLinksText] = useState("");
   const [mediaType, setMediaType] = useState<"photo" | "video">("photo");
 
-  const canPublish = hasCapability(adminRole, "publish_content");
-  const canArchive = hasCapability(adminRole, "archive_or_delete_content");
-
   const loadItems = useCallback(async () => {
     try {
       const res = await fetch(`/api/admin/content?entity=${entity}`);
@@ -86,6 +94,7 @@ export function ContentCrudClient({ entity, adminRole }: ContentCrudClientProps)
   }, [entity]);
 
   useEffect(() => {
+    if (initialItems !== undefined) return;
     let active = true;
     fetch(`/api/admin/content?entity=${entity}`)
       .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
@@ -103,11 +112,11 @@ export function ContentCrudClient({ entity, adminRole }: ContentCrudClientProps)
     return () => {
       active = false;
     };
-  }, [entity]);
+  }, [entity, initialItems]);
 
   function resetForm() {
     setEditingId(null);
-    setStatus("draft");
+    setStatus(defaultStatus);
     setTitle("");
     setSlug("");
     setEyebrowOrTheme(entity === "programs" ? "Theme 01" : "");
@@ -346,7 +355,6 @@ export function ContentCrudClient({ entity, adminRole }: ContentCrudClientProps)
     setError(null);
     setNotice(null);
 
-    // Send update with row values mapped back cleanly or archive via DELETE
     if (nextStatus === "archived") {
       const res = await fetch(
         `/api/admin/content?entity=${entity}&id=${row.id}`,
@@ -362,8 +370,21 @@ export function ContentCrudClient({ entity, adminRole }: ContentCrudClientProps)
       return;
     }
 
-    startEdit({ ...row, status: nextStatus });
-    setNotice(`Loaded record with status "${nextStatus}". Click Save to confirm.`);
+    const res = await fetch("/api/admin/content", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        entity,
+        quickStatus: { id: row.id, status: nextStatus },
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || "Unable to update status.");
+    } else {
+      setNotice(nextStatus === "published" ? "Published to the website." : `Status updated to ${nextStatus}.`);
+      await loadItems();
+    }
   }
 
   return (
@@ -686,7 +707,8 @@ export function ContentCrudClient({ entity, adminRole }: ContentCrudClientProps)
                   : "External URL (Optional)"}
               </label>
               <input
-                type="url"
+                type="text"
+                inputMode="url"
                 value={externalUrl}
                 onChange={(e) => setExternalUrl(e.target.value)}
                 placeholder="https://... or /events/..."
@@ -715,7 +737,13 @@ export function ContentCrudClient({ entity, adminRole }: ContentCrudClientProps)
             </select>
           </div>
 
-          <Button type="submit" variant="primary" size="md" className="w-full">
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+            disabled={saving}
+            className="w-full"
+          >
             {saving
               ? "Saving..."
               : editingId
@@ -734,68 +762,88 @@ export function ContentCrudClient({ entity, adminRole }: ContentCrudClientProps)
           </h2>
 
           <div className="mt-4 space-y-3">
-            {loading ? (
-              <StateNotice
-                variant="loading"
-                title="Loading items..."
-                description="Fetching records from Supabase."
-              />
-            ) : items.length === 0 ? (
+            {loading ? null : items.length === 0 ? (
               <StateNotice
                 variant="empty"
                 title="No items created yet"
-                description="Use the form on the left to create your first draft."
+                description="Use the form on the left to add your first item."
               />
             ) : (
-              items.map((row) => (
-                <div
-                  key={row.id}
-                  className="flex flex-col justify-between gap-3 rounded-md border border-slate-200 p-4 sm:flex-row sm:items-center"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge
-                        variant={
-                          row.status === "published"
-                            ? "teal"
-                            : row.status === "pending_review"
-                              ? "amber"
-                              : "neutral"
-                        }
-                      >
-                        {row.status}
-                      </Badge>
-                      <span className="truncate font-semibold text-navy-900">
-                        {String(row.title ?? row.full_name ?? "Untitled")}
-                      </span>
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-xs text-slate-600">
-                      {String(
-                        row.summary ?? row.description ?? row.short_bio ?? row.caption ?? ""
-                      )}
-                    </p>
-                  </div>
+              items.map((row) => {
+                const previewUrl =
+                  entity === "gallery" && row.media_type === "photo"
+                    ? getPublicStorageUrl("public-media", row.media_path as string | null)
+                    : null;
 
-                  <div className="flex shrink-0 flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => startEdit(row)}
-                      className="rounded border border-slate-300 px-3 py-1 text-xs font-semibold text-navy-900 hover:bg-slate-50"
-                    >
-                      Edit
-                    </button>
-                    {canArchive && row.status !== "archived" ? (
+                return (
+                  <div
+                    key={row.id}
+                    className="flex flex-col justify-between gap-3 rounded-md border border-slate-200 p-4 sm:flex-row sm:items-center"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      {previewUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={previewUrl}
+                          alt={String(row.title ?? "Preview")}
+                          className="h-12 w-16 shrink-0 rounded border border-slate-200 bg-slate-100 object-cover"
+                        />
+                      ) : null}
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge
+                            variant={
+                              row.status === "published"
+                                ? "teal"
+                                : row.status === "pending_review"
+                                  ? "amber"
+                                  : "neutral"
+                            }
+                          >
+                            {row.status}
+                          </Badge>
+                          <span className="truncate font-semibold text-navy-900">
+                            {String(row.title ?? row.full_name ?? "Untitled")}
+                          </span>
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-xs text-slate-600">
+                          {String(
+                            row.summary ?? row.description ?? row.short_bio ?? row.caption ?? ""
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap gap-2">
+                      {canPublish && row.status !== "published" ? (
+                        <button
+                          type="button"
+                          onClick={() => void handleQuickStatus(row, "published")}
+                          className="rounded border border-teal-700/30 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+                        >
+                          Publish
+                        </button>
+                      ) : null}
                       <button
                         type="button"
-                        onClick={() => void handleQuickStatus(row, "archived")}
-                        className="rounded border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50"
+                        onClick={() => startEdit(row)}
+                        className="rounded border border-slate-300 px-3 py-1 text-xs font-semibold text-navy-900 hover:bg-slate-50"
                       >
-                        Archive
+                        Edit
                       </button>
-                    ) : null}
+                      {canArchive && row.status !== "archived" ? (
+                        <button
+                          type="button"
+                          onClick={() => void handleQuickStatus(row, "archived")}
+                          className="rounded border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50"
+                        >
+                          Archive
+                        </button>
+                      ) : null}
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>

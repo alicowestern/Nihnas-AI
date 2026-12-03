@@ -1,8 +1,8 @@
-import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { recordAuditLog } from "@/lib/audit";
 import { requireAdminApi } from "@/lib/auth/requireAdmin";
+import { revalidatePublicContent } from "@/lib/cache/revalidatePublic";
 import {
   adminImpactMetricSchema,
   adminSchoolRecordSchema,
@@ -181,8 +181,7 @@ export async function POST(request: Request) {
       details: { label: data.label, recordedValue: data.recorded_value },
     });
 
-    revalidateTag("public-site", "max");
-    revalidateTag("impact-metrics", "max");
+    revalidatePublicContent(["impact-metrics"], ["/", "/about", "/partnerships"]);
     return NextResponse.json({ item: data }, { status: 201 });
   }
 
@@ -265,8 +264,7 @@ export async function PATCH(request: Request) {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-    revalidateTag("public-site", "max");
-    revalidateTag("impact-metrics", "max");
+    revalidatePublicContent(["impact-metrics"], ["/", "/about", "/partnerships"]);
     return NextResponse.json({ item: data });
   }
 

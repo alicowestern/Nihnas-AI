@@ -51,16 +51,27 @@ const EVENT_STATUSES: EventStatus[] = [
 ];
 
 function slugify(value: string): string {
-  return value
+  const clean = value
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+  return clean.length >= 2 ? clean : `event-${Date.now().toString(36)}`;
 }
 
-export function EventsManagerClient({ adminRole }: { adminRole: AdminRole }) {
-  const [events, setEvents] = useState<EventRow[]>([]);
-  const [loading, setLoading] = useState(true);
+export function EventsManagerClient({
+  adminRole,
+  initialEvents,
+}: {
+  adminRole: AdminRole;
+  initialEvents?: EventRow[];
+}) {
+  const canPublish = hasCapability(adminRole, "publish_content");
+  const canArchive = hasCapability(adminRole, "archive_or_delete_content");
+  const defaultStatus: EventStatus = canPublish ? "published" : "draft";
+
+  const [events, setEvents] = useState<EventRow[]>(initialEvents ?? []);
+  const [loading, setLoading] = useState(initialEvents === undefined);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -82,9 +93,7 @@ export function EventsManagerClient({ adminRole }: { adminRole: AdminRole }) {
   const [capacity, setCapacity] = useState("");
   const [registrationEnabled, setRegistrationEnabled] = useState(false);
   const [customFields, setCustomFields] = useState<CustomFieldItem[]>([]);
-  const [status, setStatus] = useState<EventStatus>("draft");
-
-  const canArchive = hasCapability(adminRole, "archive_or_delete_content");
+  const [status, setStatus] = useState<EventStatus>(defaultStatus);
 
   const loadEvents = useCallback(async () => {
     try {
@@ -100,6 +109,7 @@ export function EventsManagerClient({ adminRole }: { adminRole: AdminRole }) {
   }, []);
 
   useEffect(() => {
+    if (initialEvents !== undefined) return;
     let active = true;
     fetch("/api/admin/content?entity=events")
       .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
@@ -117,7 +127,7 @@ export function EventsManagerClient({ adminRole }: { adminRole: AdminRole }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialEvents]);
 
   function resetForm() {
     setEditingId(null);
@@ -137,7 +147,7 @@ export function EventsManagerClient({ adminRole }: { adminRole: AdminRole }) {
     setCapacity("");
     setRegistrationEnabled(false);
     setCustomFields([]);
-    setStatus("draft");
+    setStatus(defaultStatus);
   }
 
   function startEdit(row: EventRow) {
@@ -228,6 +238,23 @@ export function EventsManagerClient({ adminRole }: { adminRole: AdminRole }) {
       setError("Network error while saving event.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handlePublish(id: string) {
+    setError(null);
+    setNotice(null);
+    const res = await fetch("/api/admin/content", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ entity: "events", quickStatus: { id, status: "published" } }),
+    });
+    if (res.ok) {
+      setNotice("Event published to the website.");
+      await loadEvents();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      setError(data.error || "Unable to publish event.");
     }
   }
 
@@ -504,7 +531,13 @@ export function EventsManagerClient({ adminRole }: { adminRole: AdminRole }) {
             </select>
           </div>
 
-          <Button type="submit" variant="primary" size="md" className="w-full">
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+            disabled={saving}
+            className="w-full"
+          >
             {saving ? "Saving..." : editingId ? "Update Event" : "Save Event"}
           </Button>
         </form>
@@ -517,13 +550,7 @@ export function EventsManagerClient({ adminRole }: { adminRole: AdminRole }) {
           </h2>
 
           <div className="mt-4 space-y-3">
-            {loading ? (
-              <StateNotice
-                variant="loading"
-                title="Loading events..."
-                description="Fetching events from Supabase."
-              />
-            ) : events.length === 0 ? (
+            {loading ? null : events.length === 0 ? (
               <StateNotice
                 variant="empty"
                 title="No events created yet"
@@ -558,7 +585,16 @@ export function EventsManagerClient({ adminRole }: { adminRole: AdminRole }) {
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 gap-2">
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    {canPublish && ev.status !== "published" ? (
+                      <button
+                        type="button"
+                        onClick={() => void handlePublish(ev.id)}
+                        className="rounded border border-teal-700/30 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+                      >
+                        Publish
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       onClick={() => startEdit(ev)}

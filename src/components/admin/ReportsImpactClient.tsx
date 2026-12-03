@@ -39,9 +39,13 @@ interface ReportsResponse {
   }>;
 }
 
-export function ReportsImpactClient() {
-  const [data, setData] = useState<ReportsResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+export function ReportsImpactClient({
+  initialData,
+}: {
+  initialData?: ReportsResponse;
+} = {}) {
+  const [data, setData] = useState<ReportsResponse | null>(initialData ?? null);
+  const [loading, setLoading] = useState(initialData === undefined);
   const [error, setError] = useState<string | null>(null);
 
   const [metricKey, setMetricKey] = useState("");
@@ -65,6 +69,7 @@ export function ReportsImpactClient() {
   }, []);
 
   useEffect(() => {
+    if (initialData !== undefined) return;
     let active = true;
     fetch("/api/admin/schools-reports")
       .then((res) => res.json().then((json) => ({ ok: res.ok, json })))
@@ -82,11 +87,17 @@ export function ReportsImpactClient() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialData]);
 
   async function handleAddMetric(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+
+    const slugged = label
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
 
     const res = await fetch("/api/admin/schools-reports", {
       method: "POST",
@@ -95,11 +106,7 @@ export function ReportsImpactClient() {
         kind: "impact_metric",
         data: {
           metricKey:
-            metricKey.trim() ||
-            label
-              .toLowerCase()
-              .trim()
-              .replace(/[^a-z0-9]+/g, "-"),
+            metricKey.trim() || (slugged.length >= 2 ? slugged : `metric-${Date.now().toString(36)}`),
           label,
           recordedValue,
           targetValue: targetValue || null,
@@ -135,9 +142,7 @@ export function ReportsImpactClient() {
   }
 
   if (loading) {
-    return (
-      <StateNotice variant="loading" title="Loading reports..." description="Aggregating recorded database totals." />
-    );
+    return null;
   }
 
   if (!data) {

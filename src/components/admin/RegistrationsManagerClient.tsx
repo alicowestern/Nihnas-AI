@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
@@ -20,12 +20,17 @@ interface RegistrationRow {
   events: { title?: string; slug?: string } | null;
 }
 
-export function RegistrationsManagerClient() {
-  const [items, setItems] = useState<RegistrationRow[]>([]);
-  const [loading, setLoading] = useState(true);
+export function RegistrationsManagerClient({
+  initialItems,
+}: {
+  initialItems?: RegistrationRow[];
+} = {}) {
+  const [items, setItems] = useState<RegistrationRow[]>(initialItems ?? []);
+  const [loading, setLoading] = useState(initialItems === undefined);
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState("all");
   const [query, setQuery] = useState("");
+  const isFirstRender = useRef(true);
 
   const loadRegistrations = useCallback(async () => {
     const params = new URLSearchParams();
@@ -45,6 +50,12 @@ export function RegistrationsManagerClient() {
   }, [statusFilter, query]);
 
   useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      if (initialItems !== undefined) {
+        return;
+      }
+    }
     let active = true;
     const params = new URLSearchParams();
     if (statusFilter !== "all") params.set("status", statusFilter);
@@ -66,7 +77,7 @@ export function RegistrationsManagerClient() {
     return () => {
       active = false;
     };
-  }, [statusFilter, query]);
+  }, [initialItems, statusFilter, query]);
 
   async function updateStatus(
     id: string,
@@ -119,13 +130,7 @@ export function RegistrationsManagerClient() {
 
       {error ? <StateNotice variant="error" title="Error" description={error} /> : null}
 
-      {loading ? (
-        <StateNotice
-          variant="loading"
-          title="Loading submissions..."
-          description="Fetching private student registrations."
-        />
-      ) : items.length === 0 ? (
+      {loading ? null : items.length === 0 ? (
         <StateNotice
           variant="empty"
           title="No matching registration submissions"

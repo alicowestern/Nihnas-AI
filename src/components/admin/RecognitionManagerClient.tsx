@@ -37,9 +37,19 @@ const STATUS_OPTIONS: ContentStatus[] = [
   "archived",
 ];
 
-export function RecognitionManagerClient({ adminRole }: { adminRole: AdminRole }) {
-  const [items, setItems] = useState<RecognitionRow[]>([]);
-  const [loading, setLoading] = useState(true);
+export function RecognitionManagerClient({
+  adminRole,
+  initialItems,
+}: {
+  adminRole: AdminRole;
+  initialItems?: RecognitionRow[];
+}) {
+  const canPublish = hasCapability(adminRole, "publish_content");
+  const canArchive = hasCapability(adminRole, "archive_or_delete_content");
+  const defaultStatus: ContentStatus = canPublish ? "published" : "draft";
+
+  const [items, setItems] = useState<RecognitionRow[]>(initialItems ?? []);
+  const [loading, setLoading] = useState(initialItems === undefined);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -55,9 +65,7 @@ export function RecognitionManagerClient({ adminRole }: { adminRole: AdminRole }
   const [description, setDescription] = useState("");
   const [documentPath, setDocumentPath] = useState<string | null>(null);
   const [documentMimeType, setDocumentMimeType] = useState<string | null>(null);
-  const [status, setStatus] = useState<ContentStatus>("draft");
-
-  const canArchive = hasCapability(adminRole, "archive_or_delete_content");
+  const [status, setStatus] = useState<ContentStatus>(defaultStatus);
 
   const loadRecognitions = useCallback(async () => {
     try {
@@ -73,6 +81,7 @@ export function RecognitionManagerClient({ adminRole }: { adminRole: AdminRole }
   }, []);
 
   useEffect(() => {
+    if (initialItems !== undefined) return;
     let active = true;
     fetch("/api/admin/recognition")
       .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
@@ -90,7 +99,7 @@ export function RecognitionManagerClient({ adminRole }: { adminRole: AdminRole }
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialItems]);
 
   function resetForm() {
     setEditingId(null);
@@ -102,7 +111,7 @@ export function RecognitionManagerClient({ adminRole }: { adminRole: AdminRole }
     setDescription("");
     setDocumentPath(null);
     setDocumentMimeType(null);
-    setStatus("draft");
+    setStatus(defaultStatus);
   }
 
   function startEdit(row: RecognitionRow) {
@@ -159,6 +168,23 @@ export function RecognitionManagerClient({ adminRole }: { adminRole: AdminRole }
       setError("Network error while saving recognition.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handlePublish(id: string) {
+    setError(null);
+    setNotice(null);
+    const res = await fetch("/api/admin/recognition", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ quickStatus: { id, status: "published" } }),
+    });
+    if (res.ok) {
+      setNotice("Recognition published to the website.");
+      await loadRecognitions();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      setError(data.error || "Unable to publish recognition.");
     }
   }
 
@@ -322,7 +348,13 @@ export function RecognitionManagerClient({ adminRole }: { adminRole: AdminRole }
             </select>
           </div>
 
-          <Button type="submit" variant="primary" size="md" className="w-full">
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+            disabled={saving}
+            className="w-full"
+          >
             {saving
               ? "Saving..."
               : editingId
@@ -339,13 +371,7 @@ export function RecognitionManagerClient({ adminRole }: { adminRole: AdminRole }
           </h2>
 
           <div className="mt-4 space-y-3">
-            {loading ? (
-              <StateNotice
-                variant="loading"
-                title="Loading school recognitions..."
-                description="Fetching records from Supabase."
-              />
-            ) : items.length === 0 ? (
+            {loading ? null : items.length === 0 ? (
               <StateNotice
                 variant="empty"
                 title="No school recognitions posted yet"
@@ -378,7 +404,16 @@ export function RecognitionManagerClient({ adminRole }: { adminRole: AdminRole }
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 gap-2">
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    {canPublish && row.status !== "published" ? (
+                      <button
+                        type="button"
+                        onClick={() => void handlePublish(row.id)}
+                        className="rounded border border-teal-700/30 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+                      >
+                        Publish
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       onClick={() => startEdit(row)}

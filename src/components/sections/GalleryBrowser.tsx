@@ -91,6 +91,18 @@ export function GalleryBrowser({ items }: GalleryBrowserProps) {
                 >
                   <source src={item.mediaUrl} />
                 </video>
+              ) : item.mediaType === "video" && item.externalVideoUrl ? (
+                <div className="flex aspect-[16/10] flex-col items-center justify-center rounded-lg border border-navy-900/10 bg-navy-900/5 p-6 text-center">
+                  <p className="text-sm font-semibold text-navy-900">{item.title}</p>
+                  <a
+                    href={item.externalVideoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 rounded-md bg-navy-900 px-4 py-2 text-xs font-semibold text-white hover:bg-navy-800"
+                  >
+                    Open Video Link →
+                  </a>
+                </div>
               ) : (
                 <ImagePlaceholder
                   label={`${item.mediaType.toUpperCase()} — ${item.title}`}

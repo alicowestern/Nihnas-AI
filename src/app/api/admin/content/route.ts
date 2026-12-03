@@ -1,8 +1,8 @@
-import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { recordAuditLog } from "@/lib/audit";
 import { canSetContentStatus, hasCapability } from "@/lib/auth/permissions";
 import { requireAdminApi } from "@/lib/auth/requireAdmin";
+import { revalidatePublicContent } from "@/lib/cache/revalidatePublic";
 import {
   adminAnnouncementSchema,
   adminEventSchema,
@@ -11,6 +11,7 @@ import {
   adminResourceSchema,
   adminTeamMemberSchema,
   contentStatusSchema,
+  eventStatusSchema,
 } from "@/lib/security/validation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { z } from "zod";
@@ -51,10 +52,20 @@ const ENTITY_TABLE_MAP = {
 
 type EntityKind = keyof typeof ENTITY_TABLE_MAP;
 
+const ENTITY_PATHS_MAP: Record<EntityKind, string[]> = {
+  pages: ["/", "/about"],
+  programs: ["/", "/programs"],
+  events: ["/", "/events", "/events/[slug]", "/sitemap.xml"],
+  announcements: ["/", "/announcements", "/announcements/[slug]", "/sitemap.xml"],
+  team: ["/", "/team"],
+  resources: ["/resources"],
+  gallery: ["/gallery"],
+  partners: ["/", "/partnerships"],
+};
+
 function revalidateEntity(kind: EntityKind) {
-  revalidateTag("public-site", "max");
-  revalidateTag(kind, "max");
-  if (kind === "pages") revalidateTag("site-settings", "max");
+  const tags = kind === "pages" ? [kind, "site-settings"] : [kind];
+  revalidatePublicContent(tags, ENTITY_PATHS_MAP[kind]);
 }
 
 export async function GET(request: Request) {
@@ -104,6 +115,7 @@ async function handleUpsert(request: Request, mode: "create" | "update") {
 
   const kind = (body as { entity?: string }).entity as EntityKind | undefined;
   const payload = (body as { data?: unknown }).data;
+  const quickStatus = (body as { quickStatus?: { id?: string; status?: string } }).quickStatus;
 
   if (!kind || !(kind in ENTITY_TABLE_MAP)) {
     return NextResponse.json({ error: "Invalid entity type." }, { status: 400 });
@@ -122,6 +134,52 @@ async function handleUpsert(request: Request, mode: "create" | "update") {
   }
 
   const table = ENTITY_TABLE_MAP[kind];
+
+  if (mode === "update" && quickStatus) {
+    const statusSchema = kind === "events" ? eventStatusSchema : contentStatusSchema;
+    const quickParsed = z
+      .object({ id: z.string().uuid(), status: statusSchema })
+      .safeParse(quickStatus);
+    if (!quickParsed.success) {
+      return NextResponse.json({ error: "Invalid status update payload." }, { status: 400 });
+    }
+    if (!canSetContentStatus(auth.admin.role, quickParsed.data.status)) {
+      return NextResponse.json(
+        { error: "An Administrator or Founder must publish or archive content." },
+        { status: 403 }
+      );
+    }
+
+    const { data: updated, error } = await supabase
+      .from(table)
+      .update({
+        status: quickParsed.data.status,
+        updated_by: auth.admin.id,
+        ...(quickParsed.data.status === "published"
+          ? { published_at: new Date().toISOString() }
+          : {}),
+      })
+      .eq("id", quickParsed.data.id)
+      .select("*")
+      .single();
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    await recordAuditLog({
+      actorId: auth.admin.id,
+      actorEmail: auth.admin.email,
+      actorRole: auth.admin.role,
+      action: `status_${kind}`,
+      entityType: table,
+      entityId: updated.id,
+      details: { status: quickParsed.data.status },
+    });
+
+    revalidateEntity(kind);
+    return NextResponse.json({ item: updated });
+  }
   let dbPayload: Record<string, unknown>;
   let recordId: string | undefined;
   let targetStatus: string = "draft";

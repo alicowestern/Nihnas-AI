@@ -15,12 +15,13 @@ interface AuditRow {
   created_at: string;
 }
 
-export function AuditLogClient() {
-  const [logs, setLogs] = useState<AuditRow[]>([]);
-  const [loading, setLoading] = useState(true);
+export function AuditLogClient({ initialLogs }: { initialLogs?: AuditRow[] } = {}) {
+  const [logs, setLogs] = useState<AuditRow[]>(initialLogs ?? []);
+  const [loading, setLoading] = useState(initialLogs === undefined);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initialLogs !== undefined) return;
     async function load() {
       try {
         const res = await fetch("/api/admin/audit");
@@ -34,12 +35,10 @@ export function AuditLogClient() {
       }
     }
     void load();
-  }, []);
+  }, [initialLogs]);
 
   if (loading) {
-    return (
-      <StateNotice variant="loading" title="Loading audit logs..." description="Please wait." />
-    );
+    return null;
   }
 
   if (error) {

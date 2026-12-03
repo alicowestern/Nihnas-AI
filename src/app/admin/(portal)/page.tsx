@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { AdminShell } from "@/components/admin/AdminShell";
 import { StateNotice } from "@/components/ui/StateNotice";
 import { hasCapability } from "@/lib/auth/permissions";
 import { requireAdminPage } from "@/lib/auth/requireAdmin";
@@ -90,13 +89,7 @@ async function AdminOverviewContent() {
   }
 
   return (
-    <AdminShell
-      adminName={admin.fullName}
-      adminEmail={admin.email}
-      adminRole={admin.role}
-      title="Dashboard Overview"
-      description="Manage public website content, school sessions, student registrations, school recognitions, and verified reports."
-    >
+    <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-slate-200 bg-white p-5">
           <p className="text-xs font-semibold text-slate-500 uppercase">
@@ -211,23 +204,13 @@ async function AdminOverviewContent() {
           ) : null}
         </div>
       </div>
-    </AdminShell>
+    </>
   );
 }
 
 export default function AdminOverviewPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-8">
-          <StateNotice
-            variant="loading"
-            title="Loading admin overview..."
-            description="Verifying session permissions."
-          />
-        </div>
-      }
-    >
+    <Suspense fallback={null}>
       <AdminOverviewContent />
     </Suspense>
   );

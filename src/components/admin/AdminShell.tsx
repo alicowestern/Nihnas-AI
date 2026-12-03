@@ -12,10 +12,90 @@ interface AdminShellProps {
   adminName: string;
   adminEmail: string;
   adminRole: AdminRole;
-  title: string;
+  title?: string;
   description?: string;
   children: ReactNode;
 }
+
+const ROUTE_META: { prefix: string; exact?: boolean; title: string; description: string }[] = [
+  {
+    prefix: "/admin",
+    exact: true,
+    title: "Dashboard Overview",
+    description:
+      "Manage public website content, school sessions, student registrations, school recognitions, and verified reports.",
+  },
+  {
+    prefix: "/admin/pages",
+    title: "Website Pages",
+    description: "Manage core editable landing/about page summaries and section blocks.",
+  },
+  {
+    prefix: "/admin/programs",
+    title: "Programs & Learning Themes",
+    description: "Manage curriculum modules, target audience descriptions, student outcomes, and display order.",
+  },
+  {
+    prefix: "/admin/events",
+    title: "Events",
+    description:
+      "Create and manage school sessions, registration windows, capacity, custom fields, and publication status.",
+  },
+  {
+    prefix: "/admin/announcements",
+    title: "Announcements",
+    description: "Publish and manage official announcements, community notices, and downloadable updates.",
+  },
+  {
+    prefix: "/admin/registrations",
+    title: "Registration Submissions",
+    description:
+      "Private student event registrations — accessible strictly to Administrators and the Founder. Approve, waitlist, reject, filter, and export CSV lists.",
+  },
+  {
+    prefix: "/admin/team",
+    title: "Team Profiles (Max 5)",
+    description: "Manage team profiles shown on the homepage and Our Team page (maximum 5 non-archived members).",
+  },
+  {
+    prefix: "/admin/recognition",
+    title: "School Recognition",
+    description: "Post and publish appreciation certificates, recognition letters, and awards received from partner schools.",
+  },
+  {
+    prefix: "/admin/resources",
+    title: "Resources",
+    description: "Manage guides, worksheets, slides, and curated learning links for high-school students.",
+  },
+  {
+    prefix: "/admin/gallery",
+    title: "Gallery",
+    description: "Upload and publish genuine activity photos and short educational videos with captions and dates.",
+  },
+  {
+    prefix: "/admin/schools",
+    title: "Schools & Activity Records",
+    description:
+      "Record school visits, session dates, verified attendance totals, activity reports, and pre/post-session questionnaire summaries.",
+  },
+  {
+    prefix: "/admin/reports",
+    title: "Reports & Impact",
+    description:
+      "Review real aggregated totals from school sessions and registrations, and explicitly publish verified public impact metrics.",
+  },
+  {
+    prefix: "/admin/settings",
+    title: "Admin Users & Settings",
+    description:
+      "Manage official branding, logo, hero copy, contact details, inquiries, and (for Founder only) admin roles.",
+  },
+  {
+    prefix: "/admin/audit",
+    title: "Audit Log",
+    description: "Review security, authentication, user management, and publishing actions.",
+  },
+];
 
 interface AdminNavLink {
   label: string;
@@ -69,14 +149,18 @@ export function AdminShell({
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const visibleLinks = ADMIN_NAV_LINKS.filter((link) => link.visible(adminRole));
+  const matchedMeta = ROUTE_META.find((item) =>
+    item.exact ? pathname === item.prefix : pathname.startsWith(item.prefix)
+  );
+  const resolvedTitle = title ?? matchedMeta?.title ?? "Admin Portal";
+  const resolvedDescription = description ?? matchedMeta?.description;
 
   async function handleSignOut() {
     const supabase = createSupabaseBrowserClient();
     if (supabase) {
       await supabase.auth.signOut();
     }
-    router.push("/admin/login");
-    router.refresh();
+    router.replace("/admin/login");
   }
 
   return (
@@ -170,7 +254,7 @@ export function AdminShell({
             </button>
             <div>
               <h1 className="text-lg font-bold text-navy-900 sm:text-xl">
-                {title}
+                {resolvedTitle}
               </h1>
             </div>
           </div>
@@ -180,8 +264,8 @@ export function AdminShell({
         </header>
 
         <div className="flex-1 p-4 sm:p-6 lg:p-8">
-          {description ? (
-            <p className="mb-6 max-w-3xl text-sm text-slate-600">{description}</p>
+          {resolvedDescription ? (
+            <p className="mb-6 max-w-3xl text-sm text-slate-600">{resolvedDescription}</p>
           ) : null}
           {children}
         </div>
