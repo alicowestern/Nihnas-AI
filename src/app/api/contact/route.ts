@@ -5,11 +5,19 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   const ip = extractClientIp(request.headers);
-  const rate = checkRateLimit({
-    key: `contact:${ip}`,
+  const rate = await checkRateLimit({
+    scope: "contact",
+    identifier: ip,
     limit: 5,
     windowMs: 10 * 60 * 1000,
   });
+
+  if (!rate.available) {
+    return NextResponse.json(
+      { error: "Contact service is temporarily unavailable. Please try again shortly." },
+      { status: 503 }
+    );
+  }
 
   if (!rate.allowed) {
     return NextResponse.json(

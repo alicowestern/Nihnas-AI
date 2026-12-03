@@ -4,7 +4,6 @@ import {
   hasCapability,
   validateAdminUserChange,
 } from "@/lib/auth/permissions";
-import { checkRateLimit, resetRateLimiterForTests } from "@/lib/security/rateLimit";
 import { escapeCsvCell } from "@/lib/security/csv";
 import {
   adminRecognitionSchema,
@@ -216,12 +215,4 @@ describe("Public form, certificate, and upload validation", () => {
     ).toBe(false);
   });
 
-  it("rate limits repeated bursts and recovers after window", () => {
-    resetRateLimiterForTests();
-    const t0 = 1_000_000;
-    expect(checkRateLimit({ key: "ip:1", limit: 2, windowMs: 10_000, now: t0 }).allowed).toBe(true);
-    expect(checkRateLimit({ key: "ip:1", limit: 2, windowMs: 10_000, now: t0 + 100 }).allowed).toBe(true);
-    expect(checkRateLimit({ key: "ip:1", limit: 2, windowMs: 10_000, now: t0 + 200 }).allowed).toBe(false);
-    expect(checkRateLimit({ key: "ip:1", limit: 2, windowMs: 10_000, now: t0 + 11_000 }).allowed).toBe(true);
-  });
 });

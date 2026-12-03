@@ -1,51 +1,76 @@
-interface RateLimitBucket {
-  timestamps: number[];
-}
-
-const buckets = new Map<string, RateLimitBucket>();
+import { createHmac } from "node:crypto";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export interface RateLimitConfig {
-  key: string;
+  scope: "contact" | "registration";
+  identifier: string;
   limit: number;
   windowMs: number;
-  now?: number;
 }
 
 export interface RateLimitResult {
+  available: boolean;
   allowed: boolean;
   remaining: number;
   retryAfterSeconds: number;
 }
 
-export function checkRateLimit({
-  key,
+const unavailableResult: RateLimitResult = {
+  available: false,
+  allowed: false,
+  remaining: 0,
+  retryAfterSeconds: 0,
+};
+
+/** Uses a shared Supabase RPC counter so limits apply across server instances. */
+export async function checkRateLimit({
+  scope,
+  identifier,
   limit,
   windowMs,
-  now = Date.now(),
-}: RateLimitConfig): RateLimitResult {
-  const cutoff = now - windowMs;
-  const existing = buckets.get(key)?.timestamps ?? [];
-  const active = existing.filter((ts) => ts > cutoff);
+}: RateLimitConfig): Promise<RateLimitResult> {
+  const client = createSupabaseAdminClient();
+  const hmacKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!client || !hmacKey) return unavailableResult;
 
-  if (active.length >= limit) {
-    const oldest = active[0] ?? now;
-    const retryAfterSeconds = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
-    buckets.set(key, { timestamps: active });
+  const identifierHash = createHmac("sha256", hmacKey).update(identifier).digest("hex");
+  try {
+    const { data, error } = await client.rpc("consume_api_rate_limit", {
+      p_scope: scope,
+      p_identifier_hash: identifierHash,
+      p_limit: limit,
+      p_window_seconds: Math.max(1, Math.ceil(windowMs / 1000)),
+    });
+
+    if (error) {
+      console.error("Distributed rate limit check failed:", error.message);
+      return unavailableResult;
+    }
+
+    const row = Array.isArray(data) ? data[0] : data;
+    if (
+      !row ||
+      typeof row !== "object" ||
+      typeof row.allowed !== "boolean" ||
+      typeof row.remaining !== "number" ||
+      typeof row.retry_after_seconds !== "number"
+    ) {
+      return unavailableResult;
+    }
+
     return {
-      allowed: false,
-      remaining: 0,
-      retryAfterSeconds,
+      available: true,
+      allowed: row.allowed,
+      remaining: row.remaining,
+      retryAfterSeconds: row.retry_after_seconds,
     };
+  } catch (error) {
+    console.error(
+      "Distributed rate limit request failed:",
+      error instanceof Error ? error.message : "Unknown error"
+    );
+    return unavailableResult;
   }
-
-  active.push(now);
-  buckets.set(key, { timestamps: active });
-
-  return {
-    allowed: true,
-    remaining: Math.max(0, limit - active.length),
-    retryAfterSeconds: 0,
-  };
 }
 
 export function extractClientIp(headers: Headers): string {
@@ -54,8 +79,4 @@ export function extractClientIp(headers: Headers): string {
     return forwarded.split(",")[0]?.trim() || "unknown";
   }
   return headers.get("x-real-ip")?.trim() || "unknown";
-}
-
-export function resetRateLimiterForTests() {
-  buckets.clear();
 }

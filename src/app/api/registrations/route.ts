@@ -8,11 +8,19 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   const ip = extractClientIp(request.headers);
-  const rate = checkRateLimit({
-    key: `registration:${ip}`,
+  const rate = await checkRateLimit({
+    scope: "registration",
+    identifier: ip,
     limit: 5,
     windowMs: 10 * 60 * 1000,
   });
+
+  if (!rate.available) {
+    return NextResponse.json(
+      { error: "Registration service is temporarily unavailable. Please try again shortly." },
+      { status: 503 }
+    );
+  }
 
   if (!rate.allowed) {
     return NextResponse.json(
@@ -58,52 +66,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data: event, error: eventError } = await adminClient
-    .from("events")
-    .select(
-      "id, title, status, registration_enabled, registration_opens_at, registration_closes_at, capacity"
-    )
-    .eq("id", input.eventId)
-    .maybeSingle();
-
-  if (eventError || !event) {
-    return NextResponse.json({ error: "Event not found." }, { status: 404 });
-  }
-
-  if (event.status !== "published" || !event.registration_enabled) {
-    return NextResponse.json(
-      { error: "Registration is not currently open for this event." },
-      { status: 400 }
-    );
-  }
-
-  const now = new Date();
-  if (event.registration_opens_at && new Date(event.registration_opens_at) > now) {
-    return NextResponse.json(
-      { error: "Registration for this event has not opened yet." },
-      { status: 400 }
-    );
-  }
-  if (event.registration_closes_at && new Date(event.registration_closes_at) < now) {
-    return NextResponse.json(
-      { error: "Registration for this event has closed." },
-      { status: 400 }
-    );
-  }
-
-  let initialStatus: "pending" | "waitlisted" = "pending";
-  if (event.capacity) {
-    const { count } = await adminClient
-      .from("event_registrations")
-      .select("id", { count: "exact", head: true })
-      .eq("event_id", event.id)
-      .in("submission_status", ["pending", "approved"]);
-
-    if ((count ?? 0) >= event.capacity) {
-      initialStatus = "waitlisted";
-    }
-  }
-
   const dedupeKey = buildRegistrationDedupeKey({
     studentFullName: input.studentFullName,
     schoolName: input.schoolName,
@@ -111,38 +73,58 @@ export async function POST(request: Request) {
     contactPhone: input.contactPhone || input.parentGuardianContact,
   });
 
-  const { data: inserted, error: insertError } = await adminClient
-    .from("event_registrations")
-    .insert({
-      event_id: event.id,
-      student_full_name: input.studentFullName,
-      grade_level: input.gradeLevel,
-      school_name: input.schoolName,
-      contact_email: input.contactEmail || null,
-      contact_phone: input.contactPhone || null,
-      parent_guardian_contact: input.parentGuardianContact || null,
-      consent_confirmed: true,
-      custom_answers: input.customAnswers,
-      dedupe_key: dedupeKey,
-      submission_status: initialStatus,
-    })
-    .select("id, submission_status")
-    .single();
-
-  if (insertError) {
-    if (insertError.code === "23505") {
-      return NextResponse.json(
-        {
-          error:
-            "A registration with these details already exists for this event.",
-        },
-        { status: 409 }
-      );
+  const { data: registration, error: registrationError } = await adminClient.rpc(
+    "create_event_registration",
+    {
+      p_event_id: input.eventId,
+      p_student_full_name: input.studentFullName,
+      p_grade_level: input.gradeLevel,
+      p_school_name: input.schoolName,
+      p_contact_email: input.contactEmail || null,
+      p_contact_phone: input.contactPhone || null,
+      p_parent_guardian_contact: input.parentGuardianContact || null,
+      p_custom_answers: input.customAnswers,
+      p_dedupe_key: dedupeKey,
     }
+  );
+
+  if (registrationError) {
     return NextResponse.json(
       { error: "Unable to complete registration. Please try again later." },
       { status: 500 }
     );
+  }
+
+  if (!registration || typeof registration !== "object") {
+    return NextResponse.json({ error: "Unable to complete registration." }, { status: 500 });
+  }
+
+  const registrationErrorCode = (registration as { error?: string }).error;
+  if (registrationErrorCode === "event_not_found") {
+    return NextResponse.json({ error: "Event not found." }, { status: 404 });
+  }
+  if (registrationErrorCode === "registration_not_open") {
+    return NextResponse.json(
+      { error: "Registration for this event has not opened yet." },
+      { status: 400 }
+    );
+  }
+  if (registrationErrorCode === "registration_closed") {
+    return NextResponse.json(
+      { error: "Registration is not currently open for this event." },
+      { status: 400 }
+    );
+  }
+  if (registrationErrorCode === "duplicate_registration") {
+    return NextResponse.json(
+      { error: "A registration with these details already exists for this event." },
+      { status: 409 }
+    );
+  }
+
+  const inserted = registration as { id?: string; submission_status?: "pending" | "waitlisted" };
+  if (!inserted.id || !inserted.submission_status) {
+    return NextResponse.json({ error: "Unable to complete registration." }, { status: 500 });
   }
 
   return NextResponse.json({
