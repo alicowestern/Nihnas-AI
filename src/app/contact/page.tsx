@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageBanner } from "@/components/layout/PageBanner";
 import { ContactFormClient } from "@/components/sections/ContactFormClient";
 import { Container } from "@/components/ui/Container";
+import { TelegramIcon } from "@/components/ui/TelegramIcon";
 import { organizationInfo } from "@/data/siteContent";
 import { getPublicSiteSettings } from "@/lib/data/publicQueries";
 
@@ -67,22 +68,36 @@ export default async function ContactPage() {
                     <dd className="mt-2 space-y-1.5 text-slate-600">
                       {settings.socialLinks.map((channel) => (
                         <div key={channel.label} className="flex flex-col">
-                          <span className="font-medium text-navy-900">
-                            {channel.label}
-                          </span>
-                          {channel.url ? (
+                          {channel.url.startsWith("https://t.me/") ? (
                             <a
                               href={channel.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-xs text-teal-700 hover:underline"
+                              className="inline-flex items-center gap-2 font-medium text-navy-900 hover:text-teal-700"
                             >
-                              {channel.url}
+                              <TelegramIcon className="h-5 w-5 shrink-0" />
+                              {channel.label}
                             </a>
                           ) : (
-                            <span className="text-xs text-slate-500">
-                              Link pending publication
-                            </span>
+                            <>
+                              <span className="font-medium text-navy-900">
+                                {channel.label}
+                              </span>
+                              {channel.url ? (
+                                <a
+                                  href={channel.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-xs text-teal-700 hover:underline"
+                                >
+                                  {channel.url}
+                                </a>
+                              ) : (
+                                <span className="text-xs text-slate-500">
+                                  Link pending publication
+                                </span>
+                              )}
+                            </>
                           )}
                         </div>
                       ))}

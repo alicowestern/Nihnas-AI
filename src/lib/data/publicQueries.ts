@@ -7,6 +7,7 @@ import {
   learningThemes,
   organizationInfo,
   pilotPlanSummary,
+  telegramLinks,
 } from "@/data/siteContent";
 import { getPublicStorageUrl } from "@/lib/supabase/env";
 import { createSupabasePublicClient } from "@/lib/supabase/server";
@@ -158,10 +159,12 @@ function getDefaultSettings(isDatabaseConnected: boolean): PublicSiteSettings {
     educationalNotice: organizationInfo.educationalNotice,
     officialEmail: organizationInfo.email,
     officialPhone: null,
-    socialLinks: organizationInfo.socialChannels.map((c) => ({
-      label: c.label,
-      url: "",
-    })),
+    socialLinks: [
+      ...organizationInfo.socialChannels
+        .filter((channel) => channel.label.toLowerCase() !== "telegram")
+        .map((c) => ({ label: c.label, url: "" })),
+      ...telegramLinks,
+    ],
     logoUrl: "/logo.png",
     heroEyebrow: heroContent.eyebrow,
     heroHeadline: heroContent.headline,
@@ -199,7 +202,22 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
     educationalNotice: data.educational_notice,
     officialEmail: data.official_email,
     officialPhone: data.official_phone,
-    socialLinks: Array.isArray(data.social_links) ? data.social_links : [],
+    socialLinks: [
+      ...(Array.isArray(data.social_links)
+        ? data.social_links.filter(
+            (link: unknown): link is { label: string; url: string } =>
+              typeof link === "object" &&
+              link !== null &&
+              "label" in link &&
+              typeof link.label === "string" &&
+              "url" in link &&
+              typeof link.url === "string" &&
+              !(link.label.toLowerCase().includes("telegram") && !link.url.trim()) &&
+              !telegramLinks.some((official) => official.url === link.url)
+          )
+        : []),
+      ...telegramLinks,
+    ],
     logoUrl: getPublicStorageUrl("public-media", data.logo_path) ?? "/logo.png",
     heroEyebrow: data.hero_eyebrow,
     heroHeadline: data.hero_headline,

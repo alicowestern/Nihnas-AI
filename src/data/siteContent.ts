@@ -65,6 +65,11 @@ export const organizationInfo = {
   ],
 } as const;
 
+export const telegramLinks = [
+  { label: "Nihnas AI Telegram Channel", url: "https://t.me/NihnasAI" },
+  { label: "Nihnas AI Community", url: "https://t.me/NihnasAICommunity" },
+] as const;
+
 export const primaryNavItems: NavItem[] = [
   { label: "About Us", href: "/about" },
   { label: "Programs", href: "/programs" },

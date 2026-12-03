@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
-import { footerLinks, organizationInfo } from "@/data/siteContent";
+import { TelegramIcon } from "@/components/ui/TelegramIcon";
+import { footerLinks, organizationInfo, telegramLinks } from "@/data/siteContent";
 import type { PublicSiteSettings } from "@/lib/data/publicQueries";
 import { LogoPlaceholder } from "./LogoPlaceholder";
 
@@ -44,6 +45,20 @@ export function Footer({ settings }: FooterProps) {
                 {email}
               </a>
             </p>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs">
+              {telegramLinks.map((channel) => (
+                <a
+                  key={channel.url}
+                  href={channel.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-teal-200 underline-offset-4 hover:underline"
+                >
+                  <TelegramIcon className="h-4 w-4 shrink-0" />
+                  {channel.label}
+                </a>
+              ))}
+            </div>
           </div>
 
           <div className="md:col-span-3 md:col-start-7">
