@@ -114,8 +114,8 @@ export async function POST(request: Request) {
   const auth = await requireAdminApi("manage_schools_reports");
   if (!auth.ok) return auth.response;
 
-  const body = await request.json().catch(() => null);
-  const kind = body?.kind as string | undefined;
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const kind = typeof body?.kind === "string" ? body.kind : undefined;
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
@@ -123,7 +123,7 @@ export async function POST(request: Request) {
   }
 
   if (kind === "school_record") {
-    const parsed = adminSchoolRecordSchema.safeParse(body.data);
+    const parsed = adminSchoolRecordSchema.safeParse(body?.data);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid school record." },
@@ -166,7 +166,7 @@ export async function POST(request: Request) {
   }
 
   if (kind === "impact_metric") {
-    const parsed = adminImpactMetricSchema.safeParse(body.data);
+    const parsed = adminImpactMetricSchema.safeParse(body?.data);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid impact metric." },
@@ -212,8 +212,8 @@ export async function PATCH(request: Request) {
   const auth = await requireAdminApi("manage_schools_reports");
   if (!auth.ok) return auth.response;
 
-  const body = await request.json().catch(() => null);
-  const kind = body?.kind as string | undefined;
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const kind = typeof body?.kind === "string" ? body.kind : undefined;
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
@@ -221,7 +221,7 @@ export async function PATCH(request: Request) {
   }
 
   if (kind === "contact_message") {
-    const parsed = contactStatusSchema.safeParse(body.data);
+    const parsed = contactStatusSchema.safeParse(body?.data);
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid message update." }, { status: 400 });
     }
@@ -241,7 +241,7 @@ export async function PATCH(request: Request) {
   }
 
   if (kind === "school_archive") {
-    const id = body?.id as string | undefined;
+    const id = typeof body?.id === "string" ? body.id : undefined;
     const isArchived = Boolean(body?.isArchived);
     if (!id) return NextResponse.json({ error: "Missing record id." }, { status: 400 });
 
@@ -267,7 +267,7 @@ export async function PATCH(request: Request) {
   }
 
   if (kind === "impact_metric_toggle") {
-    const id = body?.id as string | undefined;
+    const id = typeof body?.id === "string" ? body.id : undefined;
     const isPublished = Boolean(body?.isPublished);
     if (!id) return NextResponse.json({ error: "Missing metric id." }, { status: 400 });
 

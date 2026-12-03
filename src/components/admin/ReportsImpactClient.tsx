@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
+import { readApiResponse } from "@/lib/api/response";
 
 interface ReportsResponse {
   error?: string;
@@ -59,7 +60,7 @@ export function ReportsImpactClient({
   const loadReports = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/schools-reports");
-      const json = await res.json();
+      const json = await readApiResponse<ReportsResponse>(res);
       if (!res.ok) setError(json.error || "Unable to load reports.");
       else setData(json);
     } catch {
@@ -73,7 +74,9 @@ export function ReportsImpactClient({
     if (initialData !== undefined) return;
     let active = true;
     fetch("/api/admin/schools-reports")
-      .then((res) => res.json().then((json) => ({ ok: res.ok, json })))
+      .then((res) =>
+        readApiResponse<ReportsResponse>(res).then((json) => ({ ok: res.ok, json }))
+      )
       .then(({ ok, json }) => {
         if (!active) return;
         if (!ok) setError(json.error || "Unable to load reports.");
@@ -116,7 +119,7 @@ export function ReportsImpactClient({
         },
       }),
     });
-    const json = await res.json();
+    const json = await readApiResponse<ReportsResponse>(res);
     if (!res.ok) {
       setError(json.error || "Failed to save verified metric.");
     } else {
@@ -141,7 +144,7 @@ export function ReportsImpactClient({
           isPublished: !current,
         }),
       });
-      const json = await res.json().catch(() => ({}));
+      const json = await readApiResponse<ReportsResponse>(res).catch(() => ({ error: undefined }));
       if (!res.ok) {
         setError(json.error || "Unable to update metric visibility.");
         return;

@@ -12,6 +12,7 @@ import { checkRateLimit, extractClientIp } from "@/lib/security/rateLimit";
 describe("distributed public rate limits", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("TRUSTED_CLIENT_IP_HEADER", "");
     process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-secret";
     createSupabaseAdminClient.mockReturnValue({ rpc });
   });
@@ -56,5 +57,20 @@ describe("distributed public rate limits", () => {
     expect(
       extractClientIp(new Headers({ "x-forwarded-for": "203.0.113.12, 10.0.0.2" }))
     ).toBe("203.0.113.12");
+  });
+
+  it("uses Cloudflare's edge-provided client IP when configured", () => {
+    process.env.TRUSTED_CLIENT_IP_HEADER = "cf-connecting-ip";
+    expect(
+      extractClientIp(
+        new Headers({
+          "cf-connecting-ip": "198.51.100.7",
+          "x-forwarded-for": "203.0.113.99, 198.51.100.7",
+        })
+      )
+    ).toBe("198.51.100.7");
+    expect(extractClientIp(new Headers({ "x-forwarded-for": "203.0.113.99" }))).toBe(
+      "unknown"
+    );
   });
 });

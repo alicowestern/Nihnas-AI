@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { readApiResponse } from "@/lib/api/response";
 
 interface FileUploadFieldProps {
   label: string;
@@ -42,7 +43,7 @@ export function FileUploadField({
         body: formData,
       });
 
-      const data = await response.json();
+      const data = await readApiResponse<{ error?: string; path: string }>(response);
       if (!response.ok) {
         setError(data.error || "Upload failed.");
       } else {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
+import { readApiResponse } from "@/lib/api/response";
 
 interface SchoolRecordRow {
   id: string;
@@ -45,7 +46,7 @@ export function SchoolsActivityClient({
   const loadRecords = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/schools-reports?view=schools");
-      const data = await res.json();
+      const data = await readApiResponse<{ error?: string; schools?: SchoolRecordRow[] }>(res);
       if (!res.ok) setError(data.error || "Failed to load records.");
       else setRecords(data.schools ?? []);
     } catch {
@@ -59,7 +60,12 @@ export function SchoolsActivityClient({
     if (initialRecords !== undefined) return;
     let active = true;
     fetch("/api/admin/schools-reports?view=schools")
-      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then((res) =>
+        readApiResponse<{ error?: string; schools?: SchoolRecordRow[] }>(res).then((data) => ({
+          ok: res.ok,
+          data,
+        }))
+      )
       .then(({ ok, data }) => {
         if (!active) return;
         if (!ok) setError(data.error || "Failed to load records.");
@@ -103,7 +109,7 @@ export function SchoolsActivityClient({
           },
         }),
       });
-      const data = await res.json();
+      const data = await readApiResponse<{ error?: string }>(res);
       if (!res.ok) {
         setError(data.error || "Unable to save school record.");
       } else {
@@ -136,7 +142,7 @@ export function SchoolsActivityClient({
           isArchived: !row.is_archived,
         }),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await readApiResponse<{ error?: string }>(res).catch(() => ({ error: undefined }));
       if (!res.ok) {
         setError(data.error || "Unable to update school record.");
         return;

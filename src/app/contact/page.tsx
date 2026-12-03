@@ -93,7 +93,7 @@ export default async function ContactPage() {
                                   href={channel.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="brand-link text-xs underline"
+                                  className="brand-hover-link text-xs"
                                 >
                                   {channel.url}
                                 </a>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
+import { readApiResponse } from "@/lib/api/response";
 
 interface FormErrors {
   senderName?: string;
@@ -59,11 +60,11 @@ export function ContactFormClient() {
           honeypot,
         }),
       });
-      const data = await res.json();
+      const data = await readApiResponse<{ error?: string; message?: string }>(res);
       if (!res.ok) {
         setServerError(data.error || "Unable to send your message right now.");
       } else {
-        setSentMessage(data.message);
+        setSentMessage(data.message ?? "Your message has been received.");
         setSenderName("");
         setContactInfo("");
         setOrganization("");

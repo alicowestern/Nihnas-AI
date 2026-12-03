@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
 import { canSetContentStatus, hasCapability, type AdminRole, type ContentStatus } from "@/lib/auth/permissions";
 import { getPublicStorageUrl } from "@/lib/supabase/env";
+import { readApiResponse } from "@/lib/api/response";
 
 export type CrudEntityKind =
   | "pages"
@@ -80,7 +81,7 @@ export function ContentCrudClient({
   const loadItems = useCallback(async () => {
     try {
       const res = await fetch(`/api/admin/content?entity=${entity}`);
-      const data = await res.json();
+      const data = await readApiResponse<{ error?: string; items?: RecordRow[] }>(res);
       if (!res.ok) {
         setError(data.error || "Unable to load items.");
       } else {
@@ -97,7 +98,12 @@ export function ContentCrudClient({
     if (initialItems !== undefined) return;
     let active = true;
     fetch(`/api/admin/content?entity=${entity}`)
-      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then((res) =>
+        readApiResponse<{ error?: string; items?: RecordRow[] }>(res).then((data) => ({
+          ok: res.ok,
+          data,
+        }))
+      )
       .then(({ ok, data }) => {
         if (!active) return;
         if (!ok) setError(data.error || "Unable to load items.");
@@ -336,7 +342,7 @@ export function ContentCrudClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ entity, data: dataPayload }),
       });
-      const resData = await res.json();
+      const resData = await readApiResponse<{ error?: string }>(res);
       if (!res.ok) {
         setError(resData.error || "Unable to save record.");
       } else {
@@ -360,7 +366,7 @@ export function ContentCrudClient({
         `/api/admin/content?entity=${entity}&id=${row.id}`,
         { method: "DELETE" }
       );
-      const data = await res.json();
+      const data = await readApiResponse<{ error?: string }>(res);
       if (!res.ok) {
         setError(data.error || "Unable to archive record.");
       } else {
@@ -378,7 +384,7 @@ export function ContentCrudClient({
         quickStatus: { id: row.id, status: nextStatus },
       }),
     });
-    const data = await res.json();
+    const data = await readApiResponse<{ error?: string }>(res);
     if (!res.ok) {
       setError(data.error || "Unable to update status.");
     } else {
@@ -397,7 +403,7 @@ export function ContentCrudClient({
         `/api/admin/content?entity=${entity}&id=${row.id}&hard=true`,
         { method: "DELETE" }
       );
-      const data = await res.json().catch(() => ({}));
+      const data = await readApiResponse<{ error?: string }>(res).catch(() => ({ error: undefined }));
       if (!res.ok) {
         setError(data.error || "Unable to permanently delete record.");
         return;

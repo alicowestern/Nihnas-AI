@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { StateNotice } from "@/components/ui/StateNotice";
+import { readApiResponse } from "@/lib/api/response";
 
 interface AuditRow {
   id: string;
@@ -25,7 +26,7 @@ export function AuditLogClient({ initialLogs }: { initialLogs?: AuditRow[] } = {
     async function load() {
       try {
         const res = await fetch("/api/admin/audit");
-        const data = await res.json();
+        const data = await readApiResponse<{ error?: string; logs?: AuditRow[] }>(res);
         if (!res.ok) setError(data.error || "Unable to load audit log.");
         else setLogs(data.logs ?? []);
       } catch {

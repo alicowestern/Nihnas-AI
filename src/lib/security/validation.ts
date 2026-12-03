@@ -296,6 +296,15 @@ const PRIVATE_MIME_TYPES = new Set([
 ]);
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+const EXTENSIONS_BY_MIME_TYPE: Record<string, ReadonlySet<string>> = {
+  "image/jpeg": new Set(["jpg", "jpeg"]),
+  "image/png": new Set(["png"]),
+  "image/webp": new Set(["webp"]),
+  "image/svg+xml": new Set(["svg"]),
+  "application/pdf": new Set(["pdf"]),
+  "video/mp4": new Set(["mp4"]),
+  "video/webm": new Set(["webm"]),
+};
 
 export function validateUploadFile(params: {
   fileName: string;
@@ -322,6 +331,56 @@ export function validateUploadFile(params: {
   if (!ext || /[^a-z0-9]/.test(ext)) {
     return { ok: false, error: "Invalid file extension." };
   }
+  if (!EXTENSIONS_BY_MIME_TYPE[mimeType]?.has(ext)) {
+    return { ok: false, error: "File extension does not match its declared type." };
+  }
 
   return { ok: true, safeExtension: ext };
+}
+
+/** Verifies file signatures before accepting an admin upload. */
+export function validateUploadContent(params: {
+  mimeType: string;
+  bytes: Uint8Array;
+}): { ok: true } | { ok: false; error: string } {
+  const { mimeType, bytes } = params;
+  const startsWith = (...signature: number[]) =>
+    signature.every((byte, index) => bytes[index] === byte);
+  const asciiAt = (offset: number, length: number) =>
+    String.fromCharCode(...bytes.subarray(offset, offset + length));
+
+  let matches = false;
+  switch (mimeType) {
+    case "image/jpeg":
+      matches = startsWith(0xff, 0xd8, 0xff);
+      break;
+    case "image/png":
+      matches = startsWith(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+      break;
+    case "image/webp":
+      matches = asciiAt(0, 4) === "RIFF" && asciiAt(8, 4) === "WEBP";
+      break;
+    case "application/pdf":
+      matches = asciiAt(0, 5) === "%PDF-";
+      break;
+    case "video/mp4":
+      matches = asciiAt(4, 4) === "ftyp";
+      break;
+    case "video/webm":
+      matches = startsWith(0x1a, 0x45, 0xdf, 0xa3);
+      break;
+    case "image/svg+xml": {
+      const text = new TextDecoder().decode(bytes.subarray(0, Math.min(bytes.length, 4096)));
+      matches = /^\uFEFF?\s*(?:<\?xml\b[^?]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg(?:\s|>)/i.test(
+        text
+      );
+      break;
+    }
+    default:
+      return { ok: false, error: "Unsupported file content type." };
+  }
+
+  return matches
+    ? { ok: true }
+    : { ok: false, error: "File contents do not match the declared type." };
 }

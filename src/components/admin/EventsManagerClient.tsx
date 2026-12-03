@@ -11,6 +11,7 @@ import {
   type AdminRole,
   type EventStatus,
 } from "@/lib/auth/permissions";
+import { readApiResponse } from "@/lib/api/response";
 
 interface CustomFieldItem {
   id: string;
@@ -98,7 +99,7 @@ export function EventsManagerClient({
   const loadEvents = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/content?entity=events");
-      const data = await res.json();
+      const data = await readApiResponse<{ error?: string; items?: EventRow[] }>(res);
       if (!res.ok) setError(data.error || "Unable to load events.");
       else setEvents(data.items ?? []);
     } catch {
@@ -112,7 +113,12 @@ export function EventsManagerClient({
     if (initialEvents !== undefined) return;
     let active = true;
     fetch("/api/admin/content?entity=events")
-      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then((res) =>
+        readApiResponse<{ error?: string; items?: EventRow[] }>(res).then((data) => ({
+          ok: res.ok,
+          data,
+        }))
+      )
       .then(({ ok, data }) => {
         if (!active) return;
         if (!ok) setError(data.error || "Unable to load events.");
@@ -226,7 +232,7 @@ export function EventsManagerClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ entity: "events", data: payload }),
       });
-      const data = await res.json();
+      const data = await readApiResponse<{ error?: string }>(res);
       if (!res.ok) {
         setError(data.error || "Unable to save event.");
       } else {
@@ -250,7 +256,7 @@ export function EventsManagerClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ entity: "events", quickStatus: { id, status: "published" } }),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await readApiResponse<{ error?: string }>(res).catch(() => ({ error: undefined }));
       if (!res.ok) {
         setError(data.error || "Unable to publish event.");
         return;
@@ -269,7 +275,7 @@ export function EventsManagerClient({
       const res = await fetch(`/api/admin/content?entity=events&id=${id}`, {
         method: "DELETE",
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await readApiResponse<{ error?: string }>(res).catch(() => ({ error: undefined }));
       if (!res.ok) {
         setError(data.error || "Unable to archive event.");
         return;
@@ -290,7 +296,7 @@ export function EventsManagerClient({
         `/api/admin/content?entity=events&id=${event.id}&hard=true`,
         { method: "DELETE" }
       );
-      const data = await res.json().catch(() => ({}));
+      const data = await readApiResponse<{ error?: string }>(res).catch(() => ({ error: undefined }));
       if (!res.ok) {
         setError(data.error || "Unable to permanently delete event.");
         return;

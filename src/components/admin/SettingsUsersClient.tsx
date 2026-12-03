@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
 import { ROLE_LABELS, type AdminRole } from "@/lib/auth/permissions";
+import { readApiResponse } from "@/lib/api/response";
 
 interface AdminUserRow {
   id: string;
@@ -87,7 +88,7 @@ export function SettingsUsersClient({
   const loadAll = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/settings");
-      const data = await res.json();
+      const data = await readApiResponse<SettingsBundle>(res);
       if (res.ok) {
         setCanManageUsers(Boolean(data.canManageUsers));
         setCanEditSettings(Boolean(data.canEditSettings));
@@ -111,7 +112,7 @@ export function SettingsUsersClient({
 
       if (adminRole !== "content_editor") {
         const msgRes = await fetch("/api/admin/schools-reports?view=messages");
-        const msgData = await msgRes.json();
+        const msgData = await readApiResponse<{ messages?: ContactMessageRow[] }>(msgRes);
         if (msgRes.ok) {
           setMessages(msgData.messages ?? []);
         }
@@ -165,7 +166,7 @@ export function SettingsUsersClient({
           },
         }),
       });
-      const data = await res.json();
+      const data = await readApiResponse<{ error?: string }>(res);
       if (!res.ok) setError(data.error || "Unable to save settings.");
       else setNotice("Website settings updated.");
     } catch {
@@ -192,10 +193,13 @@ export function SettingsUsersClient({
           temporaryPassword: newPassword,
         }),
       });
-      const data = await res.json();
+      const data = await readApiResponse<{
+        error?: string;
+        user?: Pick<AdminUserRow, "email">;
+      }>(res);
       if (!res.ok) setError(data.error || "Unable to create admin user.");
       else {
-        setNotice(`Admin account created for ${data.user.email}.`);
+        setNotice(`Admin account created for ${data.user?.email ?? newEmail}.`);
         setNewEmail("");
         setNewName("");
         setNewPassword("");
@@ -219,7 +223,7 @@ export function SettingsUsersClient({
           data: { id: user.id, isActive: !user.is_active },
         }),
       });
-      const data = await res.json();
+      const data = await readApiResponse<{ error?: string }>(res);
       if (!res.ok) setError(data.error || "Action blocked.");
       else await loadAll();
     } catch {
@@ -235,7 +239,7 @@ export function SettingsUsersClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind: "contact_message", data: { id, status } }),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await readApiResponse<{ error?: string }>(res).catch(() => ({ error: undefined }));
       if (!res.ok) {
         setError(data.error || "Unable to update inquiry status.");
         return;

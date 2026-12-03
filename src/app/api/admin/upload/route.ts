@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { recordAuditLog } from "@/lib/audit";
 import { hasCapability } from "@/lib/auth/permissions";
 import { requireAdminApi } from "@/lib/auth/requireAdmin";
-import { validateUploadFile } from "@/lib/security/validation";
+import { validateUploadContent, validateUploadFile } from "@/lib/security/validation";
 import { getPublicStorageUrl } from "@/lib/supabase/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -43,6 +43,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: validation.error }, { status: 400 });
   }
 
+  const fileBytes = new Uint8Array(await file.arrayBuffer());
+  const contentValidation = validateUploadContent({ mimeType: file.type, bytes: fileBytes });
+  if (!contentValidation.ok) {
+    return NextResponse.json({ error: contentValidation.error }, { status: 400 });
+  }
+
   const adminClient = createSupabaseAdminClient();
   if (!adminClient) {
     return NextResponse.json(
@@ -57,7 +63,7 @@ export async function POST(request: Request) {
       : "general";
   const objectPath = `${safeFolder}/${crypto.randomUUID()}.${validation.safeExtension}`;
 
-  const buffer = Buffer.from(await file.arrayBuffer());
+  const buffer = Buffer.from(fileBytes);
   const { error: uploadError } = await adminClient.storage
     .from(bucket)
     .upload(objectPath, buffer, {

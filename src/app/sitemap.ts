@@ -4,8 +4,9 @@ import {
   getPublishedAnnouncements,
   getPublishedEvents,
 } from "@/lib/data/publicQueries";
+import { getSiteUrl } from "@/lib/siteUrl";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://nihnas-ai.org").replace(/\/$/, "");
+const SITE_URL = getSiteUrl().origin;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [events, announcements] = await Promise.all([

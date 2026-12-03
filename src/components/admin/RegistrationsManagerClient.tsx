@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
+import { readApiResponse } from "@/lib/api/response";
 
 interface RegistrationRow {
   id: string;
@@ -39,7 +40,7 @@ export function RegistrationsManagerClient({
 
     try {
       const res = await fetch(`/api/admin/registrations?${params.toString()}`);
-      const data = await res.json();
+      const data = await readApiResponse<{ error?: string; items?: RegistrationRow[] }>(res);
       if (!res.ok) setError(data.error || "Failed to load registrations.");
       else setItems(data.items ?? []);
     } catch {
@@ -62,7 +63,12 @@ export function RegistrationsManagerClient({
     if (query.trim()) params.set("q", query.trim());
 
     fetch(`/api/admin/registrations?${params.toString()}`)
-      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then((res) =>
+        readApiResponse<{ error?: string; items?: RegistrationRow[] }>(res).then((data) => ({
+          ok: res.ok,
+          data,
+        }))
+      )
       .then(({ ok, data }) => {
         if (!active) return;
         if (!ok) setError(data.error || "Failed to load registrations.");
@@ -90,7 +96,7 @@ export function RegistrationsManagerClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, submissionStatus }),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await readApiResponse<{ error?: string }>(res).catch(() => ({ error: undefined }));
       if (!res.ok) {
         setError(data.error || "Unable to update registration status.");
         return;

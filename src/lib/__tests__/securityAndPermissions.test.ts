@@ -10,6 +10,7 @@ import {
   buildRegistrationDedupeKey,
   contactSubmissionSchema,
   eventRegistrationSchema,
+  validateUploadContent,
   validateUploadFile,
 } from "@/lib/security/validation";
 
@@ -211,6 +212,28 @@ describe("Public form, certificate, and upload validation", () => {
         mimeType: "image/png",
         sizeBytes: 15 * 1024 * 1024,
         bucket: "public-media",
+      }).ok
+    ).toBe(false);
+
+    expect(
+      validateUploadFile({
+        fileName: "photo.svg",
+        mimeType: "image/png",
+        sizeBytes: 1024,
+        bucket: "public-media",
+      }).ok
+    ).toBe(false);
+
+    expect(
+      validateUploadContent({
+        mimeType: "image/png",
+        bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      }).ok
+    ).toBe(true);
+    expect(
+      validateUploadContent({
+        mimeType: "image/png",
+        bytes: new TextEncoder().encode("<script>alert(1)</script>"),
       }).ok
     ).toBe(false);
   });

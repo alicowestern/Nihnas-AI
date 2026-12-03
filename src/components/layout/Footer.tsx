@@ -53,7 +53,7 @@ export function Footer({ settings }: FooterProps) {
                   href={channel.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="brand-link-inverse inline-flex items-center gap-2 underline"
+                  className="brand-link-inverse inline-flex items-center gap-2"
                 >
                   {channel.url.includes("linkedin.com/") ? (
                     <LinkedInIcon className="h-4 w-4 shrink-0" />

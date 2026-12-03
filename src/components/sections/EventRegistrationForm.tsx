@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
 import type { CustomEventField } from "@/lib/data/publicQueries";
+import { readApiResponse } from "@/lib/api/response";
 
 interface EventRegistrationFormProps {
   eventId: string;
@@ -58,7 +59,12 @@ export function EventRegistrationForm({
         }),
       });
 
-      const data = await response.json();
+      const data = await readApiResponse<{
+        error?: string;
+        referenceId: string;
+        submissionStatus: string;
+        message: string;
+      }>(response);
       if (!response.ok) {
         setErrorMessage(data.error || "Registration could not be completed.");
       } else {

@@ -71,14 +71,14 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const body = await request.json().catch(() => null);
-  const section = body?.section as string | undefined;
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const section = typeof body?.section === "string" ? body.section : undefined;
 
   if (section === "site_settings") {
     const auth = await requireAdminApi("publish_content");
     if (!auth.ok) return auth.response;
 
-    const parsed = adminSiteSettingsSchema.safeParse(body.data);
+    const parsed = adminSiteSettingsSchema.safeParse(body?.data);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid site settings." },
@@ -134,7 +134,7 @@ export async function PATCH(request: Request) {
     const auth = await requireAdminApi("manage_users");
     if (!auth.ok) return auth.response;
 
-    const parsed = updateAdminUserSchema.safeParse(body.data);
+    const parsed = updateAdminUserSchema.safeParse(body?.data);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid user update." },

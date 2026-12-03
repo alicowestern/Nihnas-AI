@@ -74,6 +74,11 @@ export async function checkRateLimit({
 }
 
 export function extractClientIp(headers: Headers): string {
+  const trustedHeader = process.env.TRUSTED_CLIENT_IP_HEADER?.trim().toLowerCase();
+  if (trustedHeader === "cf-connecting-ip") {
+    return headers.get(trustedHeader)?.trim() || "unknown";
+  }
+
   const forwarded = headers.get("x-forwarded-for");
   if (forwarded) {
     return forwarded.split(",")[0]?.trim() || "unknown";

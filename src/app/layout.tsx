@@ -12,10 +12,11 @@ import {
   PublicSiteHeader,
 } from "@/components/layout/PublicSiteChrome";
 import { organizationInfo } from "@/data/siteContent";
+import { getSiteUrl } from "@/lib/siteUrl";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://nihnas-ai.org"),
+  metadataBase: getSiteUrl(),
   title: {
     default: `${organizationInfo.name} — ${organizationInfo.subtitle}`,
     template: `%s | ${organizationInfo.name}`,

@@ -11,6 +11,7 @@ import {
   type AdminRole,
   type ContentStatus,
 } from "@/lib/auth/permissions";
+import { readApiResponse } from "@/lib/api/response";
 
 interface RecognitionRow {
   id: string;
@@ -70,7 +71,7 @@ export function RecognitionManagerClient({
   const loadRecognitions = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/recognition");
-      const data = await res.json();
+      const data = await readApiResponse<{ error?: string; items?: RecognitionRow[] }>(res);
       if (!res.ok) setError(data.error || "Unable to load school recognitions.");
       else setItems(data.items ?? []);
     } catch {
@@ -84,7 +85,12 @@ export function RecognitionManagerClient({
     if (initialItems !== undefined) return;
     let active = true;
     fetch("/api/admin/recognition")
-      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then((res) =>
+        readApiResponse<{ error?: string; items?: RecognitionRow[] }>(res).then((data) => ({
+          ok: res.ok,
+          data,
+        }))
+      )
       .then(({ ok, data }) => {
         if (!active) return;
         if (!ok) setError(data.error || "Unable to load school recognitions.");
@@ -154,7 +160,7 @@ export function RecognitionManagerClient({
         }),
       });
 
-      const data = await res.json();
+      const data = await readApiResponse<{ error?: string }>(res);
       if (!res.ok) {
         setError(data.error || "Failed to save school recognition.");
       } else {
@@ -180,7 +186,7 @@ export function RecognitionManagerClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ quickStatus: { id, status: "published" } }),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await readApiResponse<{ error?: string }>(res).catch(() => ({ error: undefined }));
       if (!res.ok) {
         setError(data.error || "Unable to publish recognition.");
         return;
@@ -199,7 +205,7 @@ export function RecognitionManagerClient({
       const res = await fetch(`/api/admin/recognition?id=${id}`, {
         method: "DELETE",
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await readApiResponse<{ error?: string }>(res).catch(() => ({ error: undefined }));
       if (!res.ok) {
         setError(data.error || "Unable to archive recognition.");
         return;
@@ -219,7 +225,7 @@ export function RecognitionManagerClient({
       const res = await fetch(`/api/admin/recognition?id=${row.id}&hard=true`, {
         method: "DELETE",
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await readApiResponse<{ error?: string }>(res).catch(() => ({ error: undefined }));
       if (!res.ok) {
         setError(data.error || "Unable to permanently delete recognition.");
         return;
