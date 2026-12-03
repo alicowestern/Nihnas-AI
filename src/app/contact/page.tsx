@@ -68,7 +68,7 @@ export default async function ContactPage() {
                     </dt>
                     <dd className="mt-2 space-y-1.5 text-slate-600">
                       {settings.socialLinks.map((channel) => (
-                        <div key={channel.label} className="flex flex-col">
+                        <div key={`${channel.label}-${channel.url}`} className="flex flex-col">
                           {channel.url.startsWith("https://t.me/") || channel.url.includes("linkedin.com/") ? (
                             <a
                               href={channel.url}
