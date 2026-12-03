@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ንሕናስ AI
 
-## Getting Started
+Public website and administration portal for ንሕናስ AI. The application uses Next.js App Router, Supabase for authentication, database and media storage, and an optional Cloudflare Workers runtime through the OpenNext adapter.
 
-First, run the development server:
+## Requirements
+
+- Node.js 22 or later
+- pnpm 9.15.9 (the version recorded in `package.json`)
+- A Supabase project for local or hosted use
+
+## Local development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+corepack enable
+pnpm install
+Copy-Item .env.example .env.local
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill `.env.local` with the Supabase URL, anon key, service role key, and local site URL. Keep the service role key server-only. Apply the SQL migrations in `supabase/migrations/` in order; see [setup and management](docs/SETUP_AND_MANAGEMENT.md).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verification
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm test
+pnpm lint
+pnpm build
+```
 
-## Learn More
+The standard `build` and `start` scripts use Next.js directly and remain suitable for Vercel or a Node.js host. Cloudflare uses a separate OpenNext build/preview path; it does not replace these scripts.
 
-To learn more about Next.js, take a look at the following resources:
+## Hosting
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+See [deployment guide](docs/DEPLOYMENT.md) for the Cloudflare Workers configuration, environment checklist, preview acceptance steps, and Vercel migration notes. Cloudflare preview and deployment require provisioned R2 and D1 resources; the checked-in Wrangler config uses explicit placeholders until those resources are created.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+No secrets belong in this repository. `.env.local`, `.dev.vars`, and Wrangler-generated output are ignored by Git. Configure the Supabase Site URL and redirect allow-list for each hosted domain before testing authentication there.

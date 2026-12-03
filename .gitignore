@@ -16,6 +16,8 @@
 # next.js
 /.next/
 /out/
+/.open-next/
+/.wrangler/
 
 # production
 /build
@@ -36,6 +38,11 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# Cloudflare local secrets and generated Worker types
+.dev.vars*
+!.dev.vars.example
+cloudflare-env.d.ts
 
 # typescript
 *.tsbuildinfo
