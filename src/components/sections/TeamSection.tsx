@@ -88,6 +88,8 @@ export function TeamSection({
                         <img
                           src={member.photoUrl}
                           alt={`Portrait of ${member.fullName}`}
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-full rounded-full object-cover object-top"
                         />
                       ) : (

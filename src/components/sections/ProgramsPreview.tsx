@@ -27,7 +27,7 @@ export function ProgramsPreview({ programs }: ProgramsPreviewProps) {
                 <div className="relative overflow-hidden bg-slate-100">
                   {theme.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={theme.imageUrl} alt={`${theme.themeLabel}: ${theme.title}`} className="aspect-[1.5/1] w-full bg-navy-950 object-contain" />
+                    <img src={theme.imageUrl} alt={`${theme.themeLabel}: ${theme.title}`} loading="lazy" decoding="async" className="aspect-[1.5/1] w-full bg-navy-950 object-contain" />
                   ) : <div className="aspect-[1.5/1] bg-gradient-to-br from-teal-100 via-[#f7f5ef] to-[#fdf8ec]" aria-hidden="true" />}
                   <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-navy-900">0{index + 1} <span className="text-slate-400">/</span> 03</span>
                 </div>

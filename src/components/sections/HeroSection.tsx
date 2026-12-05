@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import type { PublicSiteSettings } from "@/lib/data/publicQueries";
@@ -34,9 +35,9 @@ export function HeroSection({ settings }: HeroSectionProps) {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-400">Our approach</p>
             <p className="mt-3 text-2xl font-semibold leading-snug sm:text-3xl">Understand it. Use it. Stay safe.</p>
             <p className="mt-4 max-w-sm text-sm leading-6 text-slate-200">Practical AI literacy helps students use new tools with confidence and care.</p>
-            <a href="/programs" className="brand-link-inverse mt-6 inline-flex items-center gap-2 text-sm font-semibold underline">
+            <Link href="/programs" className="brand-link-inverse mt-6 inline-flex items-center gap-2 text-sm font-semibold underline">
               See what students learn <span aria-hidden="true">↗</span>
-            </a>
+            </Link>
           </div>
           <div className="absolute -bottom-5 -left-4 hidden rounded-2xl border border-white bg-white px-5 py-4 shadow-lg sm:block">
             <p className="text-xs font-medium text-slate-500">Learning together</p>
