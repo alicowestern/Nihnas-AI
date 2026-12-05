@@ -120,7 +120,7 @@ FROM (
       2
     ),
     (
-      'Hlina G/hiwet',
+      'Hlna G/hiwet',
       'Co-Founder & Content Creator',
       '5th-year Software Engineering student at Mekelle University focused on UI/UX design, events, and visual learning content.',
       '/Hlina.png',

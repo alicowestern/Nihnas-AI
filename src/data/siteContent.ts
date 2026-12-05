@@ -312,7 +312,7 @@ export const foundingTeam: TeamMember[] = [
   },
   {
     id: "cofounder-hlina-ghiwet",
-    fullName: "Hlina G/hiwet",
+    fullName: "Hlna G/hiwet",
     roleTitle: "Co-Founder & Content Creator",
     shortBio:
       "5th-year Software Engineering student at Mekelle University focused on UI/UX design, events, and visual learning content.",
