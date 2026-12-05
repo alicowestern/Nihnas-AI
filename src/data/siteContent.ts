@@ -289,7 +289,7 @@ export const foundingTeam: TeamMember[] = [
         url: "https://www.linkedin.com/in/alem-desta/v",
       },
     ],
-    photoUrl: "/Alem.png",
+    photoUrl: "/Alem.jpg",
   },
   {
     id: "cofounder-angesom-zeru",
@@ -308,7 +308,7 @@ export const foundingTeam: TeamMember[] = [
         url: "https://www.linkedin.com/in/angesom-zeru-179367397/",
       },
     ],
-    photoUrl: "/Angesom.png",
+    photoUrl: "/Angesom.jpg",
   },
   {
     id: "cofounder-hlina-ghiwet",
@@ -327,7 +327,7 @@ export const foundingTeam: TeamMember[] = [
         url: "https://www.linkedin.com/in/hlna-marks/",
       },
     ],
-    photoUrl: "/Hlina.png",
+    photoUrl: "/Hlna.jpg",
   },
 ];
 

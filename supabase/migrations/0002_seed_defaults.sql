@@ -105,7 +105,7 @@ FROM (
       'Alem Desta',
       'Founder, Initiative Lead & Presenter',
       '5th-year Software Engineering student at Mekelle University with NGO, INSA internship, and youth leadership experience.',
-      '/Alem.png',
+      '/Alem.jpg',
       '[]'::jsonb,
       '[{"platform":"LinkedIn","url":"https://www.linkedin.com/in/alem-desta/v"}]'::jsonb,
       1
@@ -114,7 +114,7 @@ FROM (
       'Angesom Zeru',
       'Co-Founder, Researcher & Presenter',
       '5th-year Software Engineering student at Mekelle University with AI research at INSA, simplifying AI concepts for students.',
-      '/Angesom.png',
+      '/Angesom.jpg',
       '[]'::jsonb,
       '[{"platform":"LinkedIn","url":"https://www.linkedin.com/in/angesom-zeru-179367397/"}]'::jsonb,
       2
@@ -123,7 +123,7 @@ FROM (
       'Hlna G/hiwet',
       'Co-Founder & Content Creator',
       '5th-year Software Engineering student at Mekelle University focused on UI/UX design, events, and visual learning content.',
-      '/Hlina.png',
+      '/Hlna.jpg',
       '[]'::jsonb,
       '[{"platform":"LinkedIn","url":"https://www.linkedin.com/in/hlna-marks/"}]'::jsonb,
       3
