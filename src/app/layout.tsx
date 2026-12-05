@@ -22,10 +22,6 @@ export const metadata: Metadata = {
     template: `%s | ${organizationInfo.name}`,
   },
   description: `${organizationInfo.name} is a youth-led AI literacy and digital empowerment initiative in Mekelle, Tigray, Ethiopia. ${organizationInfo.tagline}`,
-  icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
