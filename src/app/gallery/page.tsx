@@ -4,11 +4,14 @@ import { GalleryBrowser } from "@/components/sections/GalleryBrowser";
 import { Container } from "@/components/ui/Container";
 import { organizationInfo } from "@/data/siteContent";
 import { getPublishedGalleryItems } from "@/lib/data/publicQueries";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Gallery",
-  description: `Photos and short educational videos from ${organizationInfo.name} school sessions and youth learning activities.`,
-};
+  description: `Photos and short educational videos from ${organizationInfo.name} (Nihnas AI) school sessions and youth learning activities.`,
+  path: "/gallery",
+  keywords: ["Nihnas AI gallery", "ንሕናስ AI photos"],
+});
 
 export default async function GalleryPage() {
   const items = await getPublishedGalleryItems();

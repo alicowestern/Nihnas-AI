@@ -6,11 +6,14 @@ import { Container } from "@/components/ui/Container";
 import { StateNotice } from "@/components/ui/StateNotice";
 import { organizationInfo, partnershipInterests } from "@/data/siteContent";
 import { getPublishedPartners } from "@/lib/data/publicQueries";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Partnerships",
-  description: `Work with ${organizationInfo.name} to make practical AI learning accessible to students in Tigray.`,
-};
+  description: `Work with ${organizationInfo.name} (Nihnas AI) to make practical AI learning accessible to students in Mekelle and across Tigray.`,
+  path: "/partnerships",
+  keywords: ["Partner with Nihnas AI", "school AI partnership Tigray"],
+});
 
 export default async function PartnershipsPage() {
   const confirmedPartners = await getPublishedPartners();

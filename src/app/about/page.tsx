@@ -5,11 +5,14 @@ import { PartnerCallout } from "@/components/sections/PartnerCallout";
 import { Container } from "@/components/ui/Container";
 import { organizationInfo } from "@/data/siteContent";
 import { getPublicSiteSettings, getVerifiedImpactMetrics } from "@/lib/data/publicQueries";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "About Us",
-  description: `${organizationInfo.name} is a youth-led initiative making AI and digital skills accessible to students in Tigray.`,
-};
+  description: `${organizationInfo.name} (Nihnas AI) is a youth-led initiative making AI and digital skills accessible to students in Mekelle and across Tigray.`,
+  path: "/about",
+  keywords: ["About Nihnas AI", "ንሕናስ AI About"],
+});
 
 export default async function AboutPage() {
   const [settings, verifiedMetrics] = await Promise.all([

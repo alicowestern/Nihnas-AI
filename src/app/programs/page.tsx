@@ -8,11 +8,14 @@ import { ImagePlaceholder } from "@/components/ui/ImagePlaceholder";
 import { StateNotice } from "@/components/ui/StateNotice";
 import { organizationInfo } from "@/data/siteContent";
 import { getPublishedPrograms } from "@/lib/data/publicQueries";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Programs",
-  description: `Explore free AI and digital skills learning by ${organizationInfo.name}.`,
-};
+  description: `Explore free AI and digital skills learning programs by ${organizationInfo.name} (Nihnas AI) for Grade 9–12 students.`,
+  path: "/programs",
+  keywords: ["Nihnas AI programs", "free AI workshops Tigray"],
+});
 
 export default async function ProgramsPage() {
   const programs = await getPublishedPrograms();

@@ -13,6 +13,7 @@ import {
   getPublishedAnnouncementBySlug,
   getPublishedAnnouncements,
 } from "@/lib/data/publicQueries";
+import { createPageMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const announcements = await getPublishedAnnouncements();
@@ -31,13 +32,20 @@ export async function generateMetadata({
   const item = await getPublishedAnnouncementBySlug(slug);
 
   if (!item) {
-    return { title: "Announcement Not Found" };
+    return {
+      title: "Announcement Not Found",
+      robots: { index: false, follow: false },
+    };
   }
 
-  return {
+  return createPageMetadata({
     title: item.title,
-    description: `${item.summary} — ${organizationInfo.name}`,
-  };
+    description: `${item.summary} — ${organizationInfo.name} (Nihnas AI)`,
+    path: `/announcements/${item.slug}`,
+    imageUrl: item.imageUrl,
+    type: "article",
+    keywords: [item.title, item.category, "Nihnas AI announcement"],
+  });
 }
 
 async function AnnouncementDetailView({

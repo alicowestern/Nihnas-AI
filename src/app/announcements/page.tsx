@@ -4,11 +4,14 @@ import { AnnouncementsBrowser } from "@/components/sections/AnnouncementsBrowser
 import { Container } from "@/components/ui/Container";
 import { organizationInfo } from "@/data/siteContent";
 import { getPublishedAnnouncements } from "@/lib/data/publicQueries";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Announcements",
-  description: `Official updates and school outreach notices from ${organizationInfo.name}.`,
-};
+  description: `Official updates and school outreach notices from ${organizationInfo.name} (Nihnas AI).`,
+  path: "/announcements",
+  keywords: ["Nihnas AI announcements", "ንሕናስ AI updates"],
+});
 
 export default async function AnnouncementsPage() {
   const announcements = await getPublishedAnnouncements();

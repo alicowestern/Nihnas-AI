@@ -4,11 +4,14 @@ import { EventsBrowser } from "@/components/sections/EventsBrowser";
 import { Container } from "@/components/ui/Container";
 import { organizationInfo } from "@/data/siteContent";
 import { getPublishedEvents } from "@/lib/data/publicQueries";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Events",
-  description: `Published school-based AI literacy sessions and student workshops by ${organizationInfo.name}.`,
-};
+  description: `Published school-based AI literacy sessions and student workshops by ${organizationInfo.name} (Nihnas AI).`,
+  path: "/events",
+  keywords: ["Nihnas AI events", "Mekelle AI workshops"],
+});
 
 export default async function EventsPage() {
   const events = await getPublishedEvents();

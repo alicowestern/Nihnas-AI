@@ -6,11 +6,14 @@ import { LinkedInIcon } from "@/components/ui/LinkedInIcon";
 import { TelegramIcon } from "@/components/ui/TelegramIcon";
 import { organizationInfo } from "@/data/siteContent";
 import { getPublicSiteSettings } from "@/lib/data/publicQueries";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Contact",
-  description: `Contact ${organizationInfo.name} regarding school sessions, educational resources, or partnerships in Mekelle and Tigray.`,
-};
+  description: `Contact ${organizationInfo.name} (Nihnas AI) regarding school sessions, educational resources, or partnerships in Mekelle and Tigray.`,
+  path: "/contact",
+  keywords: ["Contact Nihnas AI", "ንሕናስ AI contact"],
+});
 
 export default async function ContactPage() {
   const settings = await getPublicSiteSettings();

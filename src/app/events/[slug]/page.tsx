@@ -15,6 +15,7 @@ import {
   getPublishedEventBySlug,
   getPublishedEvents,
 } from "@/lib/data/publicQueries";
+import { createPageMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const events = await getPublishedEvents();
@@ -33,13 +34,19 @@ export async function generateMetadata({
   const event = await getPublishedEventBySlug(slug);
 
   if (!event) {
-    return { title: "Event Not Found" };
+    return {
+      title: "Event Not Found",
+      robots: { index: false, follow: false },
+    };
   }
 
-  return {
+  return createPageMetadata({
     title: event.title,
-    description: `${event.description} — ${organizationInfo.name}`,
-  };
+    description: `${event.description} — ${organizationInfo.name} (Nihnas AI)`,
+    path: `/events/${event.slug}`,
+    imageUrl: event.bannerImageUrl,
+    keywords: [event.title, event.category, "Nihnas AI event"],
+  });
 }
 
 async function EventDetailView({

@@ -3,11 +3,13 @@ import Link from "next/link";
 import { PageBanner } from "@/components/layout/PageBanner";
 import { Container } from "@/components/ui/Container";
 import { organizationInfo } from "@/data/siteContent";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Privacy & Student Data",
-  description: `How ${organizationInfo.name} uses information submitted for school sessions, events, and inquiries.`,
-};
+  description: `How ${organizationInfo.name} (Nihnas AI) handles information submitted for school sessions, events, and inquiries.`,
+  path: "/privacy",
+});
 
 const sections = [
   {

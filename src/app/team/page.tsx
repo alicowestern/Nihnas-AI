@@ -5,11 +5,14 @@ import { TeamSection } from "@/components/sections/TeamSection";
 import { Container } from "@/components/ui/Container";
 import { organizationInfo, teamRolesReference } from "@/data/siteContent";
 import { getPublishedTeamProfiles } from "@/lib/data/publicQueries";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Our Team",
-  description: `Meet the founding team of ${organizationInfo.name} and their roles in leading AI literacy across Mekelle and Tigray.`,
-};
+  description: `Meet the founding team of ${organizationInfo.name} (Nihnas AI) leading AI literacy across Mekelle and Tigray.`,
+  path: "/team",
+  keywords: ["Nihnas AI founders", "Nihnas AI team"],
+});
 
 export default async function TeamPage() {
   const team = await getPublishedTeamProfiles();
