@@ -31,7 +31,7 @@ export async function proxy(request: NextRequest) {
   const env = getPublicSupabaseEnv();
   if (!env || !hasSupabaseAuthCookie(request.cookies.getAll())) {
     const loginUrl = new URL("/admin/login", request.url);
-    loginUrl.searchParams.set("reason", env ? "session" : "configuration");
+    loginUrl.searchParams.set("reason", env ? "signin" : "configuration");
     return NextResponse.redirect(loginUrl);
   }
 

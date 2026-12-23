@@ -25,6 +25,7 @@ function AdminLoginForm() {
       : searchParams.get("reason") === "session"
         ? "Your session could not be verified. Please sign in again."
         : null;
+  const signInRequired = searchParams.get("reason") === "signin";
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -127,6 +128,12 @@ function AdminLoginForm() {
                   variant="error"
                   title="Sign In Failed"
                   description={error ?? authRedirectError ?? "Sign in failed."}
+                />
+              ) : signInRequired && !resetNotice ? (
+                <StateNotice
+                  variant="info"
+                  title="Please sign in to continue"
+                  description="Use your admin email and password."
                 />
               ) : null}
               {resetNotice ? (
