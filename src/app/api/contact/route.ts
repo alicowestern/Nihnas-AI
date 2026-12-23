@@ -4,6 +4,29 @@ import { contactSubmissionSchema } from "@/lib/security/validation";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+  }
+
+  const parsed = contactSubmissionSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: parsed.error.issues[0]?.message ?? "Please check your form details.",
+        issues: parsed.error.flatten().fieldErrors,
+      },
+      { status: 400 }
+    );
+  }
+
+  const input = parsed.data;
+  if (input.honeypot.trim().length > 0) {
+    return NextResponse.json({ ok: true });
+  }
+
   const ip = extractClientIp(request.headers);
   const rate = await checkRateLimit({
     scope: "contact",
@@ -26,29 +49,6 @@ export async function POST(request: Request) {
       },
       { status: 429 }
     );
-  }
-
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
-  }
-
-  const parsed = contactSubmissionSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      {
-        error: parsed.error.issues[0]?.message ?? "Please check your form details.",
-        issues: parsed.error.flatten().fieldErrors,
-      },
-      { status: 400 }
-    );
-  }
-
-  const input = parsed.data;
-  if (input.honeypot.trim().length > 0) {
-    return NextResponse.json({ ok: true });
   }
 
   const adminClient = createSupabaseAdminClient();

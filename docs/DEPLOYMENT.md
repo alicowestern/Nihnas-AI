@@ -5,12 +5,12 @@ This repository keeps the standard Next.js build for Node hosting and Vercel. Cl
 ## Runtime and architecture
 
 - Next.js 16.4.6 App Router with React 19.3 and TypeScript.
-- Rendering includes static/ISR routes (`unstable_cache` with `revalidate: 60` and cache tags) plus request-time dynamic routes and admin views.
+- Rendering includes static/ISR routes (`unstable_cache` with a 30-minute `revalidate` and cache tags) plus request-time dynamic routes and admin views.
 - API Route Handlers provide public submissions and admin operations. Authentication and admin route protection use `src/proxy.ts`. There are no Server Actions.
 - Supabase provides auth, Postgres, and Storage. Database migrations are in `supabase/migrations`; uploads stay in Supabase buckets.
 - Application code does not import Cloudflare APIs. The adapter is isolated to `open-next.config.ts`, `wrangler.jsonc`, and build scripts.
 
-OpenNext is the appropriate existing-Next adapter for Cloudflare Workers; it preserves the standard Next/Vercel path. Public queries use standard `unstable_cache` (instead of experimental Cache Components/PPR), so R2 incremental cache and D1 tag invalidation work across Workerd requests. Note that OpenNext still logs that Node.js middleware (`proxy.ts` in Next 16) support is experimental; admin session gating and all 14 `/admin/*` routes passed local Workerd verification against Supabase Auth, and production rollout should still be verified once real Cloudflare bindings and secrets are provisioned below.
+OpenNext is the appropriate existing-Next adapter for Cloudflare Workers; it preserves the standard Next/Vercel path. Public queries use standard `unstable_cache` (instead of experimental Cache Components/PPR), so the KV incremental cache and D1 tag invalidation work across Workerd requests. Note that OpenNext still logs that Node.js middleware (`proxy.ts` in Next 16) support is experimental; admin session gating and all 14 `/admin/*` routes passed local Workerd verification against Supabase Auth, and production rollout should still be verified once real Cloudflare bindings and secrets are provisioned below.
 
 ## Node.js warning
 
@@ -89,11 +89,12 @@ If rate limiting is enabled on a Node host, configure `TRUSTED_CLIENT_IP_HEADER`
 
 ## Security and operations before public launch
 
-- Apply all four Supabase migrations in order and verify RLS policies and storage privacy.
+- Apply all five Supabase migrations in order and verify RLS policies and storage privacy.
 - Store service role credentials only in host secret stores. `NEXT_PUBLIC_` values are public by design.
 - Confirm the trusted client IP header matches the real edge/proxy that fronts the deployed app; spoofable client values can weaken rate limits.
 - Add and verify Supabase backup/restore procedures, monitoring, and alerting.
 - Configure the Supabase Auth Site URL and redirect allow-list per environment and custom domain.
 - Confirm production HTTPS before relying on HSTS.
 - Admin uploads retain SVG support for existing content. Treat uploads as admin-controlled input and restrict admin access to trusted users.
-- The current response security headers do not include a Content Security Policy. Introduce CSP in report-only mode and validate external fonts, Supabase storage, and inline Next scripts before enforcing one.
+- `next.config.ts` sends a Content Security Policy in report-only mode, so nothing is blocked yet. Check the browser console on public and admin pages for violations before enforcing it.
+- Add `https://nihnas-ai.org/admin/reset-password` to the Supabase Auth redirect allow-list so password reset links work, and disable public sign-ups in Supabase Auth.

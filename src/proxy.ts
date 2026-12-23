@@ -19,7 +19,10 @@ export async function proxy(request: NextRequest) {
   });
 
   const isAdminRoute =
-    pathname.startsWith("/admin") && !pathname.startsWith("/admin/login");
+    pathname.startsWith("/admin") &&
+    !pathname.startsWith("/admin/login") &&
+    // Reached from an emailed link, before a session cookie exists.
+    pathname !== "/admin/reset-password";
 
   if (!isAdminRoute) {
     return response;

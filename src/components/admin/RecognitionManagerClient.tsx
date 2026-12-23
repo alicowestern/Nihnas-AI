@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
 import {
-  canSetContentStatus,
+  canEditExistingContent, canSetContentStatus,
   hasCapability,
   type AdminRole,
   type ContentStatus,
@@ -456,7 +456,8 @@ export function RecognitionManagerClient({
                     <button
                       type="button"
                       onClick={() => startEdit(row)}
-                      className="rounded border border-slate-300 px-3 py-1 text-xs font-semibold text-navy-900 hover:bg-slate-50"
+                      disabled={!canEditExistingContent(adminRole, row.status)}
+                      className="rounded border border-slate-300 px-3 py-1 text-xs font-semibold text-navy-900 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Edit
                     </button>

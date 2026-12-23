@@ -4,7 +4,11 @@ import { PageBanner } from "@/components/layout/PageBanner";
 import { PartnerCallout } from "@/components/sections/PartnerCallout";
 import { Container } from "@/components/ui/Container";
 import { organizationInfo } from "@/data/siteContent";
-import { getPublicSiteSettings, getVerifiedImpactMetrics } from "@/lib/data/publicQueries";
+import {
+  getPublicSiteSettings,
+  getPublishedAboutPage,
+  getVerifiedImpactMetrics,
+} from "@/lib/data/publicQueries";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -15,14 +19,15 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 export default async function AboutPage() {
-  const [settings, verifiedMetrics] = await Promise.all([
+  const [settings, verifiedMetrics, page] = await Promise.all([
     getPublicSiteSettings(),
     getVerifiedImpactMetrics(),
+    getPublishedAboutPage(),
   ]);
 
   return (
     <>
-      <PageBanner eyebrow="Our story" title="A generation ready to shape what’s next." description="We’re Mekelle University students making AI and digital skills easier to understand, use, and question." />
+      <PageBanner eyebrow={page?.eyebrow || "Our story"} title={page?.title ?? "A generation ready to shape what’s next."} description={page?.summary ?? "We’re Mekelle University students making AI and digital skills easier to understand, use, and question."} />
 
       <section className="bg-white py-14 sm:py-20">
         <Container>
@@ -32,8 +37,21 @@ export default async function AboutPage() {
               <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-navy-950 sm:text-4xl">Technology moves fast. Every student deserves a way in.</h2>
             </div>
             <div className="max-w-2xl">
+              {page?.sections.length ? (
+                <div className="space-y-8">
+                  {page.sections.map((section, index) => (
+                    <div key={index}>
+                      <h3 className="text-xl font-bold text-navy-950">{section.heading}</h3>
+                      <p className="mt-3 whitespace-pre-line text-base leading-7 text-slate-600">{section.body}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+              <>
               <p className="text-lg leading-8 text-slate-600">{settings.organizationName} is a youth-led educational initiative. We bring free, practical learning to Grade 9–12 students, starting with public high schools in Mekelle.</p>
               <p className="mt-4 text-base leading-7 text-slate-600">Students explore how AI works, how it can support learning, and how to make safer choices online. Our sessions use relatable examples and leave room for questions.</p>
+              </>
+              )}
               <Link href="/team" className="brand-link mt-6 inline-flex items-center gap-2 text-sm font-semibold underline">Meet the people behind it <span aria-hidden="true">↗</span></Link>
             </div>
           </div>

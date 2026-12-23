@@ -6,7 +6,7 @@ This checklist records the application-side safeguards and the provider setup ne
 
 1. Use Node.js 22 or newer (`.nvmrc`, `package.json`, and `@types/node` declare this requirement).
 2. Set `NEXT_PUBLIC_SITE_URL` to the exact HTTPS production origin. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and the server-only `SUPABASE_SERVICE_ROLE_KEY` in the hosting provider. Never expose the service role key to the browser.
-3. Apply Supabase migrations in order, including `supabase/migrations/0004_production_rate_limits_and_atomic_registrations.sql`. The contact and registration APIs intentionally fail closed when the shared rate-limit RPC is unavailable.
+3. Apply Supabase migrations in order, including `supabase/migrations/0004_production_rate_limits_and_atomic_registrations.sql` and `0005_editor_workflow_guard.sql`. The contact and registration APIs intentionally fail closed when the shared rate-limit RPC is unavailable.
 4. Confirm database backups/PITR, retention, and restore access in the Supabase project. The site cannot configure these account-level controls.
 5. Configure error monitoring and alert delivery in the hosting/Supabase accounts. The application currently logs server-side failures but does not send them to a monitoring provider.
 6. Confirm the production domain and all served subdomains use HTTPS before relying on the production HSTS header.

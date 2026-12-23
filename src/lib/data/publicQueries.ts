@@ -16,6 +16,14 @@ import { createSupabasePublicClient } from "@/lib/supabase/server";
 // admin portal mutations still expire tags immediately via revalidateTag.
 const PUBLIC_REVALIDATE_SECONDS = 1800;
 
+/**
+ * Throwing keeps a temporary database failure out of the cache, so visitors keep
+ * seeing the last good page instead of an empty one for the full TTL.
+ */
+function throwQueryError(error: { message: string }): never {
+  throw new Error(`Public content query failed: ${error.message}`);
+}
+
 function createCachedPublicQuery<T>(
   keyPart: string,
   tags: string[],
@@ -198,7 +206,8 @@ export const getPublicSiteSettings = createCachedPublicQuery(
     .eq("id", "default")
     .maybeSingle();
 
-  if (error || !data) {
+  if (error) throwQueryError(error);
+  if (!data) {
     return getDefaultSettings(true);
   }
 
@@ -239,6 +248,40 @@ export const getPublicSiteSettings = createCachedPublicQuery(
   };
 });
 
+export interface PublicPage {
+  title: string;
+  eyebrow: string | null;
+  summary: string;
+  sections: { heading: string; body: string }[];
+}
+
+/** Admin-edited About page, or null when none is published. */
+export const getPublishedAboutPage = createCachedPublicQuery(
+  "published-page-about",
+  ["pages"],
+  async (): Promise<PublicPage | null> => {
+    const supabase = createSupabasePublicClient();
+    if (!supabase) return null;
+
+    const { data, error } = await supabase
+      .from("site_pages")
+      .select("title, eyebrow, summary, body_sections")
+      .eq("slug", "about")
+      .eq("status", "published")
+      .maybeSingle();
+
+    if (error) throwQueryError(error);
+    if (!data) return null;
+
+    return {
+      title: data.title,
+      eyebrow: data.eyebrow,
+      summary: data.summary,
+      sections: Array.isArray(data.body_sections) ? data.body_sections : [],
+    };
+  }
+);
+
 export const getPublishedPrograms = createCachedPublicQuery(
   "published-programs",
   ["programs"],
@@ -263,7 +306,7 @@ export const getPublishedPrograms = createCachedPublicQuery(
     .eq("status", "published")
     .order("display_order", { ascending: true });
 
-  if (error || !data) return [];
+  if (error) throwQueryError(error);
 
   return data.map((row) => {
     const fallbackTheme = learningThemes.find(
@@ -300,7 +343,7 @@ export const getPublishedEvents = createCachedPublicQuery(
     .in("status", ["published", "completed", "cancelled"])
     .order("event_date", { ascending: true, nullsFirst: false });
 
-  if (error || !data) return [];
+  if (error) throwQueryError(error);
 
   return data.map((row) => ({
     id: row.id,
@@ -337,7 +380,8 @@ export async function getPublishedEventBySlug(slug: string): Promise<PublicEvent
         .in("status", ["published", "completed", "cancelled"])
         .maybeSingle();
 
-      if (error || !data) return null;
+      if (error) throwQueryError(error);
+      if (!data) return null;
 
       return {
         id: data.id,
@@ -381,7 +425,7 @@ export const getPublishedAnnouncements = createCachedPublicQuery(
     .eq("status", "published")
     .order("published_at", { ascending: false, nullsFirst: false });
 
-  if (error || !data) return [];
+  if (error) throwQueryError(error);
 
   return data.map((row) => {
     const related = row.events as { slug?: string } | null;
@@ -418,7 +462,8 @@ export async function getPublishedAnnouncementBySlug(
         .eq("status", "published")
         .maybeSingle();
 
-      if (error || !data) return null;
+      if (error) throwQueryError(error);
+      if (!data) return null;
 
       const related = data.events as { slug?: string } | null;
       return {
@@ -469,7 +514,7 @@ export const getPublishedTeamProfiles = createCachedPublicQuery(
     .order("display_order", { ascending: true })
     .limit(5);
 
-  if (error || !data) return [];
+  if (error) throwQueryError(error);
 
   return data.map((row) => {
     const fallbackMember = foundingTeam.find(
@@ -503,7 +548,7 @@ export const getPublishedResources = createCachedPublicQuery(
     .eq("status", "published")
     .order("created_at", { ascending: false });
 
-  if (error || !data) return [];
+  if (error) throwQueryError(error);
 
   return data.map((row) => ({
     id: row.id,
@@ -530,7 +575,7 @@ export const getPublishedGalleryItems = createCachedPublicQuery(
     .eq("status", "published")
     .order("activity_date", { ascending: false, nullsFirst: false });
 
-  if (error || !data) return [];
+  if (error) throwQueryError(error);
 
   return data.map((row) => ({
     id: row.id,
@@ -557,7 +602,7 @@ export const getPublishedPartners = createCachedPublicQuery(
     .eq("status", "published")
     .order("display_order", { ascending: true });
 
-  if (error || !data) return [];
+  if (error) throwQueryError(error);
 
   return data.map((row) => ({
     id: row.id,
@@ -582,7 +627,7 @@ export const getVerifiedImpactMetrics = createCachedPublicQuery(
     .eq("is_published", true)
     .not("verified_by", "is", null);
 
-  if (error || !data) return [];
+  if (error) throwQueryError(error);
 
   return data.map((row) => ({
     id: row.id,
@@ -607,7 +652,7 @@ export const getPublishedRecognitions = createCachedPublicQuery(
     .eq("status", "published")
     .order("received_date", { ascending: false });
 
-  if (error || !data) return [];
+  if (error) throwQueryError(error);
 
   return data.map((row) => ({
     id: row.id,

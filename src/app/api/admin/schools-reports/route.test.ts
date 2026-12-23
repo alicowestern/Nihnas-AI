@@ -14,12 +14,24 @@ vi.mock("@/lib/cache/revalidatePublic", () => ({ revalidatePublicContent: vi.fn(
 import { GET } from "./route";
 
 function queryBuilder(table: string) {
-  const result = queryResults[table];
+  const result = queryResults[table] as {
+    data: Record<string, unknown>[] | null;
+    error: unknown;
+  };
+  let rows = result.data;
   const builder = {
     select: vi.fn(() => builder),
     order: vi.fn(() => builder),
+    range: vi.fn((from: number, to: number) => {
+      rows = rows?.slice(from, to + 1) ?? null;
+      return builder;
+    }),
+    eq: vi.fn((column: string, value: unknown) => {
+      rows = rows?.filter((row) => row[column] === value) ?? null;
+      return builder;
+    }),
     then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
-      Promise.resolve(result).then(resolve, reject),
+      Promise.resolve({ ...result, data: rows, count: rows?.length ?? null }).then(resolve, reject),
   };
   return builder;
 }
@@ -58,6 +70,23 @@ describe("admin schools and reports API integration", () => {
         registrations: { total: 2, pending: 1, approved: 1 },
         recognitionsReceived: 1,
       },
+    });
+  });
+
+  it("includes records beyond Supabase's 1,000-row response limit", async () => {
+    queryResults.schools_activity_records = {
+      data: Array.from({ length: 1001 }, () => ({
+        school_name: "Mekelle High",
+        attendance_total: 1,
+        is_archived: false,
+      })),
+      error: null,
+    };
+
+    const response = await GET(new Request("http://localhost/api/admin/schools-reports"));
+
+    await expect(response.json()).resolves.toMatchObject({
+      summary: { studentsReached: 1001, sessionsConducted: 1001 },
     });
   });
 

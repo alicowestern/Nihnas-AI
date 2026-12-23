@@ -50,6 +50,10 @@ export default async function PartnershipsPage() {
                 <div className="grid gap-4 md:grid-cols-3">
                   {confirmedPartners.map((partner) => (
                     <article key={partner.id} className="rounded-2xl border border-slate-200 p-5">
+                      {partner.logoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={partner.logoUrl} alt={`${partner.name} logo`} loading="lazy" decoding="async" className="mb-4 h-16 max-w-full object-contain object-left" />
+                      ) : null}
                       <Badge variant="teal">{partner.partnerType}</Badge>
                       <h3 className="mt-3 font-bold text-navy-950">{partner.name}</h3>
                       {partner.description ? <p className="mt-2 text-sm text-slate-600">{partner.description}</p> : null}

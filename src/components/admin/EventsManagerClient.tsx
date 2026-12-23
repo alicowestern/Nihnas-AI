@@ -6,11 +6,13 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
 import {
+  canEditExistingContent,
   canSetContentStatus,
   hasCapability,
   type AdminRole,
   type EventStatus,
 } from "@/lib/auth/permissions";
+import { toLocalDateTimeInput } from "@/lib/dates";
 import { readApiResponse } from "@/lib/api/response";
 
 interface CustomFieldItem {
@@ -170,10 +172,10 @@ export function EventsManagerClient({
     setVenue(row.venue);
     setTargetAudience(row.target_audience);
     setRegistrationOpensAt(
-      row.registration_opens_at ? row.registration_opens_at.slice(0, 16) : ""
+      toLocalDateTimeInput(row.registration_opens_at)
     );
     setRegistrationClosesAt(
-      row.registration_closes_at ? row.registration_closes_at.slice(0, 16) : ""
+      toLocalDateTimeInput(row.registration_closes_at)
     );
     setCapacity(row.capacity ? String(row.capacity) : "");
     setRegistrationEnabled(Boolean(row.registration_enabled));
@@ -187,7 +189,7 @@ export function EventsManagerClient({
     setCustomFields((prev) => [
       ...prev,
       {
-        id: `field_${prev.length + 1}`,
+        id: `field_${crypto.randomUUID()}`.slice(0, 40),
         label: "",
         type: "text",
         required: false,
@@ -638,7 +640,8 @@ export function EventsManagerClient({
                     <button
                       type="button"
                       onClick={() => startEdit(ev)}
-                      className="rounded border border-slate-300 px-3 py-1 text-xs font-semibold text-navy-900 hover:bg-slate-50"
+                      disabled={!canEditExistingContent(adminRole, ev.status)}
+                      className="rounded border border-slate-300 px-3 py-1 text-xs font-semibold text-navy-900 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Edit
                     </button>

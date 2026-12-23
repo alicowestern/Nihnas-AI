@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { loadSchoolsAndReports } from "@/lib/admin/reports";
 import { recordAuditLog } from "@/lib/audit";
 import { requireAdminApi } from "@/lib/auth/requireAdmin";
 import { revalidatePublicContent } from "@/lib/cache/revalidatePublic";
@@ -47,67 +48,11 @@ export async function GET(request: Request) {
     return NextResponse.json({ schools: data ?? [] });
   }
 
-  const [schoolsRes, metricsRes, regsRes, recognitionsRes] = await Promise.all([
-    supabase
-      .from("schools_activity_records")
-      .select("*")
-      .order("session_date", { ascending: false }),
-    supabase
-      .from("impact_metrics")
-      .select("*")
-      .order("created_at", { ascending: true }),
-    supabase
-      .from("event_registrations")
-      .select("submission_status"),
-    supabase
-      .from("school_recognitions")
-      .select("id, status"),
-  ]);
-
-  const queryError = [
-    schoolsRes.error,
-    metricsRes.error,
-    regsRes.error,
-    recognitionsRes.error,
-  ].find(Boolean);
-  if (queryError) {
-    return NextResponse.json({ error: queryError.message }, { status: 500 });
+  const report = await loadSchoolsAndReports(supabase);
+  if ("error" in report) {
+    return NextResponse.json({ error: report.error }, { status: 500 });
   }
-
-  const schools = schoolsRes.data ?? [];
-  const activeSchools = schools.filter((s) => !s.is_archived);
-  const uniqueSchoolsReached = new Set(
-    activeSchools.map((s) => s.school_name.trim().toLowerCase())
-  ).size;
-  const totalAttendance = activeSchools.reduce(
-    (sum, s) => sum + (Number(s.attendance_total) || 0),
-    0
-  );
-
-  const registrations = regsRes.data ?? [];
-  const regCounts = {
-    total: registrations.length,
-    pending: registrations.filter((r) => r.submission_status === "pending").length,
-    approved: registrations.filter((r) => r.submission_status === "approved").length,
-    waitlisted: registrations.filter((r) => r.submission_status === "waitlisted").length,
-    rejected: registrations.filter((r) => r.submission_status === "rejected").length,
-  };
-
-  const publishedRecognitions = (recognitionsRes.data ?? []).filter(
-    (r) => r.status === "published"
-  );
-
-  return NextResponse.json({
-    schools,
-    impactMetrics: metricsRes.data ?? [],
-    summary: {
-      schoolsReached: uniqueSchoolsReached,
-      sessionsConducted: activeSchools.length,
-      studentsReached: totalAttendance,
-      registrations: regCounts,
-      recognitionsReceived: publishedRecognitions.length,
-    },
-  });
+  return NextResponse.json(report);
 }
 
 export async function POST(request: Request) {

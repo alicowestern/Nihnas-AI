@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { checkRateLimit, createSupabaseAdminClient, rpc } = vi.hoisted(() => ({
+const { checkRateLimit, createSupabaseAdminClient, rpc, eventLookup } = vi.hoisted(() => ({
+  eventLookup: vi.fn(),
   checkRateLimit: vi.fn(),
   createSupabaseAdminClient: vi.fn(),
   rpc: vi.fn(),
@@ -44,7 +45,11 @@ describe("POST /api/registrations", () => {
       data: { id: "abcdef12-3456-4789-abcd-0123456789ab", submission_status: "pending" },
       error: null,
     });
-    createSupabaseAdminClient.mockReturnValue({ rpc });
+    eventLookup.mockResolvedValue({ data: { custom_fields: [] }, error: null });
+    createSupabaseAdminClient.mockReturnValue({
+      rpc,
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: eventLookup }) }) }),
+    });
   });
 
   it("stores valid registrations through the atomic capacity RPC", async () => {
@@ -71,6 +76,34 @@ describe("POST /api/registrations", () => {
 
     expect(response.status).toBe(400);
     expect(rpc).not.toHaveBeenCalled();
+    expect(checkRateLimit).not.toHaveBeenCalled();
+  });
+
+  it("allows a whole class to register from one shared IP address", async () => {
+    await POST(request(validRegistration));
+
+    expect(checkRateLimit).toHaveBeenCalledWith(expect.objectContaining({ limit: 60 }));
+  });
+
+  it("enforces required event questions on the server", async () => {
+    eventLookup.mockResolvedValue({
+      data: { custom_fields: [{ id: "q1", label: "Laptop?", type: "text", required: true }] },
+      error: null,
+    });
+
+    const missing = await POST(request(validRegistration));
+    expect(missing.status).toBe(400);
+    await expect(missing.json()).resolves.toEqual({ error: "Please answer: Laptop?" });
+    expect(rpc).not.toHaveBeenCalled();
+
+    const answered = await POST(
+      request({ ...validRegistration, customAnswers: { q1: "Yes", unknown: "dropped" } })
+    );
+    expect(answered.status).toBe(200);
+    expect(rpc).toHaveBeenCalledWith(
+      "create_event_registration",
+      expect.objectContaining({ p_custom_answers: { q1: "Yes" } })
+    );
   });
 
   it("maps duplicate registrations to a conflict response", async () => {

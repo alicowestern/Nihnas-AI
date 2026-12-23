@@ -15,6 +15,7 @@ import {
   getPublishedEventBySlug,
   getPublishedEvents,
 } from "@/lib/data/publicQueries";
+import { getRegistrationState } from "@/lib/dates";
 import { createPageMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
@@ -62,16 +63,10 @@ async function EventDetailView({
   }
 
   await connection();
-  const now = new Date();
-  const opensFuture =
-    event.registrationOpensAt && new Date(event.registrationOpensAt) > now;
-  const closesPast =
-    event.registrationClosesAt && new Date(event.registrationClosesAt) < now;
-  const canRegister =
-    event.status === "published" &&
-    event.registrationEnabled &&
-    !opensFuture &&
-    !closesPast;
+  const { opensFuture, closesPast, isOpen: canRegister } = getRegistrationState(
+    event,
+    new Date()
+  );
 
   return (
     <>

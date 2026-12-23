@@ -2,13 +2,15 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { recordAuditLog } from "@/lib/audit";
 import { requireAdminApi } from "@/lib/auth/requireAdmin";
+import { describeCustomAnswers } from "@/lib/content/customAnswers";
 import { escapeCsvCell } from "@/lib/security/csv";
+import { fetchAllRows } from "@/lib/supabase/fetchAllRows";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const updateStatusSchema = z.object({
   id: z.string().uuid(),
   submissionStatus: z.enum(["pending", "approved", "rejected", "waitlisted"]),
-  reviewerNotes: z.string().trim().max(500).optional().default(""),
+  reviewerNotes: z.string().trim().max(500).optional(),
 });
 
 export async function GET(request: Request) {
@@ -26,19 +28,21 @@ export async function GET(request: Request) {
   const query = searchParams.get("q")?.trim().toLowerCase() ?? "";
   const format = searchParams.get("format");
 
-  let dbQuery = supabase
-    .from("event_registrations")
-    .select("*, events(title, slug)")
-    .order("created_at", { ascending: false });
+  const { data, error } = await fetchAllRows((from, to) => {
+    let dbQuery = supabase
+      .from("event_registrations")
+      .select("*, events(title, slug, custom_fields)")
+      .order("created_at", { ascending: false })
+      .order("id");
 
-  if (eventId && eventId !== "all") {
-    dbQuery = dbQuery.eq("event_id", eventId);
-  }
-  if (status && status !== "all") {
-    dbQuery = dbQuery.eq("submission_status", status);
-  }
-
-  const { data, error } = await dbQuery;
+    if (eventId && eventId !== "all") {
+      dbQuery = dbQuery.eq("event_id", eventId);
+    }
+    if (status && status !== "all") {
+      dbQuery = dbQuery.eq("submission_status", status);
+    }
+    return dbQuery.range(from, to);
+  });
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -63,6 +67,16 @@ export async function GET(request: Request) {
       details: { count: rows.length, eventId: eventId ?? "all", status: status ?? "all" },
     });
 
+    const answersByRow = rows.map((row) =>
+      describeCustomAnswers(
+        (row.events as { custom_fields?: unknown } | null)?.custom_fields,
+        row.custom_answers
+      )
+    );
+    const questionLabels = [
+      ...new Set(answersByRow.flatMap((answers) => answers.map((item) => item.label))),
+    ];
+
     const header = [
       "Event",
       "Student Name",
@@ -73,9 +87,10 @@ export async function GET(request: Request) {
       "Parent/Guardian Contact",
       "Status",
       "Submitted At",
+      ...questionLabels.map(escapeCsvCell),
     ].join(",");
 
-    const csvLines = rows.map((row) => {
+    const csvLines = rows.map((row, index) => {
       const ev = row.events as { title?: string } | null;
       return [
         escapeCsvCell(ev?.title ?? ""),
@@ -87,6 +102,14 @@ export async function GET(request: Request) {
         escapeCsvCell(row.parent_guardian_contact ?? ""),
         escapeCsvCell(row.submission_status),
         escapeCsvCell(row.created_at),
+        ...questionLabels.map((label) =>
+          escapeCsvCell(
+            answersByRow[index]
+              .filter((item) => item.label === label)
+              .map((item) => item.answer)
+              .join("; ")
+          )
+        ),
       ].join(",");
     });
 
@@ -125,7 +148,9 @@ export async function PATCH(request: Request) {
     .from("event_registrations")
     .update({
       submission_status: parsed.data.submissionStatus,
-      reviewer_notes: parsed.data.reviewerNotes || null,
+      ...(parsed.data.reviewerNotes !== undefined
+        ? { reviewer_notes: parsed.data.reviewerNotes || null }
+        : {}),
       reviewed_by: auth.admin.id,
       reviewed_at: new Date().toISOString(),
     })
