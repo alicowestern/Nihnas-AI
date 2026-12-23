@@ -20,6 +20,7 @@ Create a Supabase project and run the SQL files in `supabase/migrations/` in ord
 2. [0002_seed_defaults.sql](../supabase/migrations/0002_seed_defaults.sql) seeds organization settings, learning themes, and founding team profiles.
 3. [0003_table_grants.sql](../supabase/migrations/0003_table_grants.sql) grants PostgreSQL role privileges alongside RLS policies.
 4. [0004_production_rate_limits_and_atomic_registrations.sql](../supabase/migrations/0004_production_rate_limits_and_atomic_registrations.sql) adds shared rate limiting and transactional registration capacity enforcement.
+5. [0005_editor_workflow_guard.sql](../supabase/migrations/0005_editor_workflow_guard.sql) stops Content Editors from changing published or archived items.
 
 Confirm `public-media` is public and `private-records` is private. Keep Supabase as the source of truth for application data and uploaded media regardless of hosting provider.
 
@@ -39,7 +40,7 @@ The script verifies there is no Founder yet, prompts for account details, create
 | --- | --- | --- |
 | Founder / Executive Lead | Full dashboard access, content, site settings, users, and roles. | Protected from deletion or downgrade through the UI and database triggers. |
 | Administrator | Publishes and archives content; manages registrations, verified activity, and reports. | Cannot create, edit, or delete administrator users or roles. |
-| Content Editor | Creates and edits drafts and submits them for review. | Cannot publish/archive, access private student registrations, edit verified metrics, or manage users. |
+| Content Editor | Creates and edits drafts and submits them for review. | Cannot publish/archive or change published items, access private student registrations, edit verified metrics, or manage users. |
 
 ## Day-to-day administration
 
@@ -48,7 +49,9 @@ The script verifies there is no Founder yet, prompts for account details, create
 3. Content Editors prepare drafts and submit them for review. Administrators or the Founder publish or archive reviewed content.
 4. Under Events, configure registration windows and capacity. Under Registrations, review submissions and export filtered CSV lists.
 5. Use School Recognition to publish verified certificates, letters, and awards.
-6. Record school visits and verified attendance under Schools & Activity, then review totals under Reports & Impact.
+6. Manage confirmed partners under Partners, and the public About page under Website Pages (slug `about`).
+7. Change your own password under My Password. Use “Forgot password?” on the sign-in page if you are locked out.
+8. Record school visits and verified attendance under Schools & Activity, then review totals under Reports & Impact.
 
 ## Backups
 

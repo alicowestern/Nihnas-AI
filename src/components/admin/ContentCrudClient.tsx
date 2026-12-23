@@ -15,7 +15,8 @@ export type CrudEntityKind =
   | "announcements"
   | "team"
   | "resources"
-  | "gallery";
+  | "gallery"
+  | "partners";
 
 type RecordRow = Record<string, unknown> & { id: string; status: ContentStatus };
 
@@ -65,7 +66,9 @@ export function ContentCrudClient({
   const [eyebrowOrTheme, setEyebrowOrTheme] = useState("Theme 01");
   const [summary, setSummary] = useState("");
   const [bodyText, setBodyText] = useState("");
-  const [categoryOrType, setCategoryOrType] = useState("Pilot Update");
+  const [categoryOrType, setCategoryOrType] = useState(
+    entity === "partners" ? "" : "Pilot Update"
+  );
   const [audience, setAudience] = useState("Grade 9–12 Students");
   const [displayOrder, setDisplayOrder] = useState(1);
   const [imagePath, setImagePath] = useState<string | null>(null);
@@ -219,6 +222,13 @@ export function ContentCrudClient({
       setExternalUrl(String(row.external_video_url ?? ""));
       setActivityDate(String(row.activity_date ?? ""));
       setLocation(String(row.location ?? ""));
+    } else if (entity === "partners") {
+      setTitle(String(row.name ?? ""));
+      setCategoryOrType(String(row.partner_type ?? ""));
+      setSummary(String(row.description ?? ""));
+      setExternalUrl(String(row.website_url ?? ""));
+      setImagePath((row.logo_path as string | null) ?? null);
+      setDisplayOrder(Number(row.display_order ?? 1));
     }
   }
 
@@ -334,6 +344,17 @@ export function ContentCrudClient({
         location: location || null,
         status,
       };
+    } else if (entity === "partners") {
+      dataPayload = {
+        ...(editingId ? { id: editingId } : {}),
+        name: title,
+        partnerType: categoryOrType,
+        description: summary || null,
+        websiteUrl: externalUrl || null,
+        logoPath: imagePath,
+        displayOrder: Number(displayOrder) || 1,
+        status,
+      };
     }
 
     try {
@@ -394,7 +415,7 @@ export function ContentCrudClient({
   }
 
   async function handlePermanentDelete(row: RecordRow) {
-    const label = String(row.title ?? row.full_name ?? "this item");
+    const label = String(row.title ?? row.full_name ?? row.name ?? "this item");
     if (!window.confirm(`Permanently delete "${label}"? This cannot be undone.`)) return;
     setError(null);
     setNotice(null);
@@ -442,7 +463,7 @@ export function ContentCrudClient({
 
           <div>
             <label className="block text-xs font-semibold text-navy-900">
-              {entity === "team" ? "Full Name" : "Title"} *
+              {entity === "team" ? "Full Name" : entity === "partners" ? "Partner Name" : "Title"} *
             </label>
             <input
               type="text"
@@ -505,6 +526,37 @@ export function ContentCrudClient({
                 <input
                   type="number"
                   min={1}
+                  value={displayOrder}
+                  onChange={(e) => setDisplayOrder(Number(e.target.value))}
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+          ) : null}
+
+          {entity === "partners" ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-semibold text-navy-900">
+                  Partner Type *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={categoryOrType}
+                  onChange={(e) => setCategoryOrType(e.target.value)}
+                  placeholder="High School, NGO, University..."
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-navy-900">
+                  Display Order
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
                   value={displayOrder}
                   onChange={(e) => setDisplayOrder(Number(e.target.value))}
                   className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
@@ -609,10 +661,12 @@ export function ContentCrudClient({
                 ? "Short Biography *"
                 : entity === "gallery"
                   ? "Caption *"
-                  : "Summary / Description *"}
+                  : entity === "partners"
+                    ? "Description (Optional)"
+                    : "Summary / Description *"}
             </label>
             <textarea
-              required
+              required={entity !== "partners"}
               rows={3}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
@@ -698,9 +752,16 @@ export function ContentCrudClient({
           {entity === "programs" ||
           entity === "announcements" ||
           entity === "team" ||
-          entity === "gallery" ? (
+          entity === "gallery" ||
+          entity === "partners" ? (
             <FileUploadField
-              label={entity === "team" ? "Profile Photo" : "Image / Media File"}
+              label={
+                entity === "team"
+                  ? "Profile Photo"
+                  : entity === "partners"
+                    ? "Partner Logo"
+                    : "Image / Media File"
+              }
               bucket="public-media"
               folder={entity}
               accept={
@@ -727,12 +788,17 @@ export function ContentCrudClient({
             />
           ) : null}
 
-          {entity === "announcements" || entity === "resources" || entity === "gallery" ? (
+          {entity === "announcements" ||
+          entity === "resources" ||
+          entity === "gallery" ||
+          entity === "partners" ? (
             <div>
               <label className="block text-xs font-semibold text-navy-900">
                 {entity === "announcements"
                   ? "Optional Registration / Related Event URL"
-                  : "External URL (Optional)"}
+                  : entity === "partners"
+                    ? "Website (Optional)"
+                    : "External URL (Optional)"}
               </label>
               <input
                 type="text"
@@ -831,7 +897,7 @@ export function ContentCrudClient({
                             {row.status}
                           </Badge>
                           <span className="truncate font-semibold text-navy-900">
-                            {String(row.title ?? row.full_name ?? "Untitled")}
+                            {String(row.title ?? row.full_name ?? row.name ?? "Untitled")}
                           </span>
                         </div>
                         <p className="mt-1 line-clamp-2 text-xs text-slate-600">

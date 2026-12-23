@@ -28,7 +28,8 @@ const ROUTE_META: { prefix: string; exact?: boolean; title: string; description:
   {
     prefix: "/admin/pages",
     title: "Website Pages",
-    description: "Manage core editable landing/about page summaries and section blocks.",
+    description:
+      "Edit the About page (slug “about”). Its title, summary, and sections appear on the public site when published.",
   },
   {
     prefix: "/admin/programs",
@@ -71,6 +72,16 @@ const ROUTE_META: { prefix: string; exact?: boolean; title: string; description:
     prefix: "/admin/gallery",
     title: "Gallery",
     description: "Upload and publish genuine activity photos and short educational videos with captions and dates.",
+  },
+  {
+    prefix: "/admin/partners",
+    title: "Partners",
+    description: "Manage confirmed schools and organizations listed on the public Partnerships page.",
+  },
+  {
+    prefix: "/admin/account",
+    title: "My Password",
+    description: "Change your own password. Other devices signed in to your account will be signed out.",
   },
   {
     prefix: "/admin/schools",
@@ -119,6 +130,11 @@ const ADMIN_NAV_LINKS: AdminNavLink[] = [
   { label: "Resources", href: "/admin/resources", visible: () => true },
   { label: "Gallery", href: "/admin/gallery", visible: () => true },
   {
+    label: "Partners",
+    href: "/admin/partners",
+    visible: (r) => hasCapability(r, "publish_content"),
+  },
+  {
     label: "Schools & Activity",
     href: "/admin/schools",
     visible: (r) => hasCapability(r, "manage_schools_reports"),
@@ -129,6 +145,7 @@ const ADMIN_NAV_LINKS: AdminNavLink[] = [
     visible: (r) => hasCapability(r, "manage_schools_reports"),
   },
   { label: "Users & Settings", href: "/admin/settings", visible: () => true },
+  { label: "My Password", href: "/admin/account", visible: () => true },
   {
     label: "Audit Log",
     href: "/admin/audit",

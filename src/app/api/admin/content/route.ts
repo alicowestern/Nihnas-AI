@@ -12,6 +12,7 @@ import {
   adminTeamMemberSchema,
   contentStatusSchema,
   eventStatusSchema,
+  optionalSafeUrlSchema,
 } from "@/lib/security/validation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { z } from "zod";
@@ -33,7 +34,7 @@ const adminPartnerSchema = z.object({
   name: z.string().trim().min(2).max(160),
   partnerType: z.string().trim().min(2).max(120),
   description: z.string().trim().max(800).nullable().optional(),
-  websiteUrl: z.string().trim().max(400).nullable().optional(),
+  websiteUrl: optionalSafeUrlSchema.nullable().optional(),
   logoPath: z.string().trim().max(400).nullable().optional(),
   displayOrder: z.number().int().min(1).max(100).default(1),
   status: contentStatusSchema.default("draft"),

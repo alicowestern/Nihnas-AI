@@ -31,6 +31,6 @@ The standard `build` and `start` scripts use Next.js directly and remain suitabl
 
 ## Hosting
 
-See [deployment guide](docs/DEPLOYMENT.md) for the Cloudflare Workers configuration, environment checklist, preview acceptance steps, and Vercel migration notes. Cloudflare preview and deployment require provisioned R2 and D1 resources; the checked-in Wrangler config uses explicit placeholders until those resources are created.
+See [deployment guide](docs/DEPLOYMENT.md) for the Cloudflare Workers configuration, environment checklist, preview acceptance steps, and Vercel migration notes. The production Workers KV, D1, and Durable Object bindings are recorded in `wrangler.jsonc`; no R2 bucket is used. GitHub Actions runs the tests, lint, type check, and build on pull requests and on `main`.
 
 No secrets belong in this repository. `.env.local`, `.dev.vars`, and Wrangler-generated output are ignored by Git. Configure the Supabase Site URL and redirect allow-list for each hosted domain before testing authentication there.

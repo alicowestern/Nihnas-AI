@@ -18,6 +18,7 @@ function AdminLoginForm() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
   const authRedirectError =
     searchParams.get("reason") === "admin_access"
       ? "Your Supabase sign-in was accepted, but this account is missing an active admin profile. Ask the Founder to check the admin_users record."
@@ -49,6 +50,35 @@ function AdminLoginForm() {
       }
 
       router.replace("/admin");
+    } catch {
+      setError("The sign-in service did not respond. Check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleForgotPassword() {
+    setError(null);
+    setResetNotice(null);
+    const address = email.trim().toLowerCase();
+    if (!address) {
+      setError("Enter your email address first, then choose “Forgot password?”.");
+      return;
+    }
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+
+    setLoading(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(address, {
+        redirectTo: `${window.location.origin}/admin/reset-password`,
+      });
+      if (resetError) setError(resetError.message);
+      else {
+        setResetNotice(
+          "If this address has an admin account, a reset link is on its way. Open it in this browser."
+        );
+      }
     } catch {
       setError("The sign-in service did not respond. Check your connection and try again.");
     } finally {
@@ -99,6 +129,9 @@ function AdminLoginForm() {
                   description={error ?? authRedirectError ?? "Sign in failed."}
                 />
               ) : null}
+              {resetNotice ? (
+                <StateNotice variant="info" title="Check Your Email" description={resetNotice} />
+              ) : null}
 
               <div>
                 <label
@@ -144,6 +177,14 @@ function AdminLoginForm() {
               >
                 {loading ? "Signing In..." : "Sign In to Dashboard"}
               </Button>
+              <button
+                type="button"
+                onClick={() => void handleForgotPassword()}
+                disabled={loading}
+                className="brand-link w-full text-center text-sm font-medium underline"
+              >
+                Forgot password?
+              </button>
             </form>
           )}
         </div>

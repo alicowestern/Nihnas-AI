@@ -54,7 +54,7 @@ describe("admin registrations API", () => {
 
     const response = await GET(new Request("http://localhost/api"));
 
-    expect((await response.json()).items).toHaveLength(1001);
+    expect(((await response.json()) as { items: unknown[] }).items).toHaveLength(1001);
     expect(range.mock.calls).toEqual([[0, 999], [1000, 1999]]);
   });
 

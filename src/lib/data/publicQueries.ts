@@ -248,6 +248,40 @@ export const getPublicSiteSettings = createCachedPublicQuery(
   };
 });
 
+export interface PublicPage {
+  title: string;
+  eyebrow: string | null;
+  summary: string;
+  sections: { heading: string; body: string }[];
+}
+
+/** Admin-edited About page, or null when none is published. */
+export const getPublishedAboutPage = createCachedPublicQuery(
+  "published-page-about",
+  ["pages"],
+  async (): Promise<PublicPage | null> => {
+    const supabase = createSupabasePublicClient();
+    if (!supabase) return null;
+
+    const { data, error } = await supabase
+      .from("site_pages")
+      .select("title, eyebrow, summary, body_sections")
+      .eq("slug", "about")
+      .eq("status", "published")
+      .maybeSingle();
+
+    if (error) throwQueryError(error);
+    if (!data) return null;
+
+    return {
+      title: data.title,
+      eyebrow: data.eyebrow,
+      summary: data.summary,
+      sections: Array.isArray(data.body_sections) ? data.body_sections : [],
+    };
+  }
+);
+
 export const getPublishedPrograms = createCachedPublicQuery(
   "published-programs",
   ["programs"],

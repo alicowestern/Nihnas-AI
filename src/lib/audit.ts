@@ -13,9 +13,12 @@ export async function recordAuditLog(params: {
   details?: Record<string, unknown>;
 }) {
   const adminClient = createSupabaseAdminClient();
-  if (!adminClient) return;
+  if (!adminClient) {
+    console.error("Audit log skipped: service role client is not configured.", params.action);
+    return;
+  }
 
-  await adminClient.from("audit_logs").insert({
+  const { error } = await adminClient.from("audit_logs").insert({
     actor_id: params.actorId,
     actor_email: params.actorEmail,
     actor_role: params.actorRole,
@@ -24,4 +27,7 @@ export async function recordAuditLog(params: {
     entity_id: params.entityId ?? null,
     details: params.details ?? {},
   });
+  if (error) {
+    console.error("Audit log write failed:", params.action, error.message);
+  }
 }
