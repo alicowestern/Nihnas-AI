@@ -210,7 +210,7 @@ export function ContactFormClient() {
         ) : null}
       </div>
 
-      <Button type="submit" variant="primary" size="lg">
+      <Button type="submit" variant="primary" size="lg" disabled={submitting}>
         {submitting ? "Sending..." : "Send Inquiry"}
       </Button>
     </form>

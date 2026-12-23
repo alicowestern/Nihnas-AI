@@ -4,33 +4,10 @@ import {
   buildRegistrationDedupeKey,
   eventRegistrationSchema,
 } from "@/lib/security/validation";
+import { validateCustomAnswers } from "@/lib/content/customAnswers";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
-  const ip = extractClientIp(request.headers);
-  const rate = await checkRateLimit({
-    scope: "registration",
-    identifier: ip,
-    limit: 5,
-    windowMs: 10 * 60 * 1000,
-  });
-
-  if (!rate.available) {
-    return NextResponse.json(
-      { error: "Registration service is temporarily unavailable. Please try again shortly." },
-      { status: 503 }
-    );
-  }
-
-  if (!rate.allowed) {
-    return NextResponse.json(
-      {
-        error: `Too many registration attempts. Please try again in ${rate.retryAfterSeconds} seconds.`,
-      },
-      { status: 429 }
-    );
-  }
-
   let body: unknown;
   try {
     body = await request.json();
@@ -55,6 +32,31 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, status: "pending" });
   }
 
+  const ip = extractClientIp(request.headers);
+  const rate = await checkRateLimit({
+    scope: "registration",
+    identifier: ip,
+    // Whole classes often register from one school or mobile-carrier IP address.
+    limit: 60,
+    windowMs: 10 * 60 * 1000,
+  });
+
+  if (!rate.available) {
+    return NextResponse.json(
+      { error: "Registration service is temporarily unavailable. Please try again shortly." },
+      { status: 503 }
+    );
+  }
+
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        error: `Too many registration attempts. Please try again in ${rate.retryAfterSeconds} seconds.`,
+      },
+      { status: 429 }
+    );
+  }
+
   const adminClient = createSupabaseAdminClient();
   if (!adminClient) {
     return NextResponse.json(
@@ -64,6 +66,25 @@ export async function POST(request: Request) {
       },
       { status: 503 }
     );
+  }
+
+  const { data: event, error: eventError } = await adminClient
+    .from("events")
+    .select("custom_fields")
+    .eq("id", input.eventId)
+    .maybeSingle();
+  if (eventError) {
+    return NextResponse.json(
+      { error: "Unable to complete registration. Please try again later." },
+      { status: 500 }
+    );
+  }
+  if (!event) {
+    return NextResponse.json({ error: "Event not found." }, { status: 404 });
+  }
+  const customAnswers = validateCustomAnswers(event.custom_fields, input.customAnswers);
+  if (!customAnswers.ok) {
+    return NextResponse.json({ error: customAnswers.error }, { status: 400 });
   }
 
   const dedupeKey = buildRegistrationDedupeKey({
@@ -83,7 +104,7 @@ export async function POST(request: Request) {
       p_contact_email: input.contactEmail || null,
       p_contact_phone: input.contactPhone || null,
       p_parent_guardian_contact: input.parentGuardianContact || null,
-      p_custom_answers: input.customAnswers,
+      p_custom_answers: customAnswers.answers,
       p_dedupe_key: dedupeKey,
     }
   );

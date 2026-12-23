@@ -67,6 +67,15 @@ export function canSetContentStatus(
   return nextStatus === "draft" || nextStatus === "pending_review";
 }
 
+/** Editors may only change items that are not yet live or archived. */
+export function canEditExistingContent(role: AdminRole, currentStatus: string): boolean {
+  return (
+    hasCapability(role, "publish_content") ||
+    currentStatus === "draft" ||
+    currentStatus === "pending_review"
+  );
+}
+
 export function validateAdminUserChange(params: {
   actorRole: AdminRole;
   targetCurrentRole: AdminRole;

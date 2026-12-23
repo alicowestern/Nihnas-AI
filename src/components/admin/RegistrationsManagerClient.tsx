@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
+import { describeCustomAnswers } from "@/lib/content/customAnswers";
 import { readApiResponse } from "@/lib/api/response";
 
 interface RegistrationRow {
@@ -18,7 +19,22 @@ interface RegistrationRow {
   submission_status: "pending" | "approved" | "rejected" | "waitlisted";
   reviewer_notes: string | null;
   created_at: string;
-  events: { title?: string; slug?: string } | null;
+  custom_answers: unknown;
+  events: { title?: string; slug?: string; custom_fields?: unknown } | null;
+}
+
+function CustomAnswers({ answers }: { answers: { label: string; answer: string }[] }) {
+  if (answers.length === 0) return null;
+  return (
+    <dl className="mt-2 space-y-1 text-xs text-slate-600">
+      {answers.map((item, index) => (
+        <div key={index}>
+          <dt className="inline font-semibold text-navy-900">{item.label}: </dt>
+          <dd className="inline whitespace-pre-line">{item.answer}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export function RegistrationsManagerClient({
@@ -185,6 +201,9 @@ export function RegistrationsManagerClient({
                   Contact: {row.contact_phone || row.contact_email || "None"} ·
                   Parent/Guardian: {row.parent_guardian_contact || "Not provided"}
                 </p>
+                <CustomAnswers
+                  answers={describeCustomAnswers(row.events?.custom_fields, row.custom_answers)}
+                />
               </div>
 
               <div className="flex shrink-0 flex-wrap gap-2">

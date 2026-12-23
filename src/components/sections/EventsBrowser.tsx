@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ImagePlaceholder } from "@/components/ui/ImagePlaceholder";
 import { StateNotice } from "@/components/ui/StateNotice";
+import { getRegistrationState } from "@/lib/dates";
 import type { PublicEvent } from "@/lib/data/publicQueries";
 
 interface EventsBrowserProps {
@@ -14,9 +15,27 @@ interface EventsBrowserProps {
 
 const statusFilters = ["all", "published", "completed", "cancelled"] as const;
 
+const MINUTE_MS = 60_000;
+
+function subscribeToMinutes(onChange: () => void) {
+  const timer = setInterval(onChange, MINUTE_MS);
+  return () => clearInterval(timer);
+}
+
+/** Current minute in the browser; null while rendering the cached server HTML. */
+function useCurrentMinute(): number | null {
+  return useSyncExternalStore(
+    subscribeToMinutes,
+    () => Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS,
+    () => null
+  );
+}
+
 export function EventsBrowser({ events }: EventsBrowserProps) {
   const [selectedStatus, setSelectedStatus] =
     useState<(typeof statusFilters)[number]>("all");
+
+  const currentMinute = useCurrentMinute();
 
   const filtered =
     selectedStatus === "all"
@@ -107,7 +126,8 @@ export function EventsBrowser({ events }: EventsBrowserProps) {
                         {event.status}
                       </Badge>
                       <Badge variant="neutral">{event.category}</Badge>
-                      {event.registrationEnabled && event.status === "published" ? (
+                      {currentMinute !== null &&
+                      getRegistrationState(event, new Date(currentMinute)).isOpen ? (
                         <Badge variant="amber">Registration Open</Badge>
                       ) : null}
                     </div>

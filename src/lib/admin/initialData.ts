@@ -1,6 +1,8 @@
 import "server-only";
 
+import { EMPTY_REPORT_SUMMARY, loadSchoolsAndReports } from "@/lib/admin/reports";
 import { hasCapability, type AdminRole } from "@/lib/auth/permissions";
+import { fetchAllRows } from "@/lib/supabase/fetchAllRows";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type AdminContentEntity =
@@ -52,10 +54,14 @@ export async function fetchAdminRegistrations() {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return undefined;
 
-  const { data, error } = await supabase
-    .from("event_registrations")
-    .select("*, events(title, slug)")
-    .order("created_at", { ascending: false });
+  const { data, error } = await fetchAllRows((from, to) =>
+    supabase
+      .from("event_registrations")
+      .select("*, events(title, slug, custom_fields)")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to)
+  );
 
   return error ? undefined : data ?? [];
 }
@@ -78,85 +84,11 @@ export async function fetchAdminSchoolsAndReports() {
     return {
       schools: [],
       impactMetrics: [],
-      summary: {
-        schoolsReached: 0,
-        sessionsConducted: 0,
-        studentsReached: 0,
-        registrations: { total: 0, pending: 0, approved: 0, waitlisted: 0, rejected: 0 },
-        recognitionsReceived: 0,
-      },
+      summary: EMPTY_REPORT_SUMMARY,
       error: "Database not configured.",
     };
   }
-
-  const [schoolsRes, metricsRes, regsRes, recognitionsRes] = await Promise.all([
-    supabase
-      .from("schools_activity_records")
-      .select("*")
-      .order("session_date", { ascending: false }),
-    supabase
-      .from("impact_metrics")
-      .select("*")
-      .order("created_at", { ascending: true }),
-    supabase.from("event_registrations").select("submission_status"),
-    supabase.from("school_recognitions").select("id, status"),
-  ]);
-
-  const queryError = [
-    schoolsRes.error,
-    metricsRes.error,
-    regsRes.error,
-    recognitionsRes.error,
-  ].find(Boolean);
-  if (queryError) {
-    return {
-      schools: [],
-      impactMetrics: [],
-      summary: {
-        schoolsReached: 0,
-        sessionsConducted: 0,
-        studentsReached: 0,
-        registrations: { total: 0, pending: 0, approved: 0, waitlisted: 0, rejected: 0 },
-        recognitionsReceived: 0,
-      },
-      error: queryError.message,
-    };
-  }
-
-  const schools = schoolsRes.data ?? [];
-  const activeSchools = schools.filter((s) => !s.is_archived);
-  const uniqueSchoolsReached = new Set(
-    activeSchools.map((s) => s.school_name.trim().toLowerCase())
-  ).size;
-  const totalAttendance = activeSchools.reduce(
-    (sum, s) => sum + (Number(s.attendance_total) || 0),
-    0
-  );
-
-  const registrations = regsRes.data ?? [];
-  const regCounts = {
-    total: registrations.length,
-    pending: registrations.filter((r) => r.submission_status === "pending").length,
-    approved: registrations.filter((r) => r.submission_status === "approved").length,
-    waitlisted: registrations.filter((r) => r.submission_status === "waitlisted").length,
-    rejected: registrations.filter((r) => r.submission_status === "rejected").length,
-  };
-
-  const publishedRecognitions = (recognitionsRes.data ?? []).filter(
-    (r) => r.status === "published"
-  );
-
-  return {
-    schools,
-    impactMetrics: metricsRes.data ?? [],
-    summary: {
-      schoolsReached: uniqueSchoolsReached,
-      sessionsConducted: activeSchools.length,
-      studentsReached: totalAttendance,
-      registrations: regCounts,
-      recognitionsReceived: publishedRecognitions.length,
-    },
-  };
+  return loadSchoolsAndReports(supabase);
 }
 
 export async function fetchAdminSettingsBundle(adminRole: AdminRole) {

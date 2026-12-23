@@ -5,7 +5,7 @@ import { FileUploadField } from "@/components/admin/FileUploadField";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { StateNotice } from "@/components/ui/StateNotice";
-import { canSetContentStatus, hasCapability, type AdminRole, type ContentStatus } from "@/lib/auth/permissions";
+import { canEditExistingContent, canSetContentStatus, hasCapability, type AdminRole, type ContentStatus } from "@/lib/auth/permissions";
 import { getPublicStorageUrl } from "@/lib/supabase/env";
 import { readApiResponse } from "@/lib/api/response";
 
@@ -855,7 +855,8 @@ export function ContentCrudClient({
                       <button
                         type="button"
                         onClick={() => startEdit(row)}
-                        className="rounded border border-slate-300 px-3 py-1 text-xs font-semibold text-navy-900 hover:bg-slate-50"
+                        disabled={!canEditExistingContent(adminRole, row.status)}
+                        className="rounded border border-slate-300 px-3 py-1 text-xs font-semibold text-navy-900 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Edit
                       </button>

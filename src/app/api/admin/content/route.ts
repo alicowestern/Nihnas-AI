@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { recordAuditLog } from "@/lib/audit";
-import { canSetContentStatus, hasCapability } from "@/lib/auth/permissions";
+import { canEditExistingContent, canSetContentStatus, hasCapability } from "@/lib/auth/permissions";
 import { requireAdminApi } from "@/lib/auth/requireAdmin";
 import { revalidatePublicContent } from "@/lib/cache/revalidatePublic";
 import {
@@ -62,6 +62,38 @@ const ENTITY_PATHS_MAP: Record<EntityKind, string[]> = {
   gallery: ["/gallery"],
   partners: ["/", "/partnerships"],
 };
+
+// team_members and partners have no published_at column.
+const KINDS_WITHOUT_PUBLISHED_AT: ReadonlySet<EntityKind> = new Set(["team", "partners"]);
+
+/** Loads the workflow state needed to authorize an update and keep its first publish date. */
+async function loadCurrentRow(
+  supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>,
+  kind: EntityKind,
+  id: string
+): Promise<{ status: string; published_at?: string | null } | null> {
+  const { data, error } = await supabase
+    .from(ENTITY_TABLE_MAP[kind])
+    .select(KINDS_WITHOUT_PUBLISHED_AT.has(kind) ? "status" : "status, published_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data as { status: string; published_at?: string | null } | null;
+}
+
+function publishedAtPatch(
+  kind: EntityKind,
+  nextStatus: string,
+  current?: { published_at?: string | null }
+) {
+  if (KINDS_WITHOUT_PUBLISHED_AT.has(kind) || nextStatus !== "published" || current?.published_at) {
+    return {};
+  }
+  return { published_at: new Date().toISOString() };
+}
+
+const LIVE_CONTENT_ERROR =
+  "Content Editors cannot change published or archived items. Ask an Administrator or the Founder.";
 
 function revalidateEntity(kind: EntityKind) {
   const tags = kind === "pages" ? [kind, "site-settings"] : [kind];
@@ -150,14 +182,23 @@ async function handleUpsert(request: Request, mode: "create" | "update") {
       );
     }
 
+    const current = await loadCurrentRow(supabase, kind, quickParsed.data.id).catch(() => undefined);
+    if (current === undefined) {
+      return NextResponse.json({ error: "Unable to load the record." }, { status: 500 });
+    }
+    if (!current) {
+      return NextResponse.json({ error: "Record not found." }, { status: 404 });
+    }
+    if (!canEditExistingContent(auth.admin.role, current.status)) {
+      return NextResponse.json({ error: LIVE_CONTENT_ERROR }, { status: 403 });
+    }
+
     const { data: updated, error } = await supabase
       .from(table)
       .update({
         status: quickParsed.data.status,
         updated_by: auth.admin.id,
-        ...(quickParsed.data.status === "published"
-          ? { published_at: new Date().toISOString() }
-          : {}),
+        ...publishedAtPatch(kind, quickParsed.data.status, current),
       })
       .eq("id", quickParsed.data.id)
       .select("*")
@@ -199,7 +240,6 @@ async function handleUpsert(request: Request, mode: "create" | "update") {
       body_sections: parsed.data.bodySections,
       status: parsed.data.status,
       updated_by: auth.admin.id,
-      ...(parsed.data.status === "published" ? { published_at: new Date().toISOString() } : {}),
     };
   } else if (kind === "programs") {
     const parsed = adminProgramSchema.safeParse(payload);
@@ -219,7 +259,6 @@ async function handleUpsert(request: Request, mode: "create" | "update") {
       display_order: parsed.data.displayOrder,
       status: parsed.data.status,
       updated_by: auth.admin.id,
-      ...(parsed.data.status === "published" ? { published_at: new Date().toISOString() } : {}),
     };
   } else if (kind === "events") {
     const parsed = adminEventSchema.safeParse(payload);
@@ -248,7 +287,6 @@ async function handleUpsert(request: Request, mode: "create" | "update") {
       status: parsed.data.status,
       updated_by: auth.admin.id,
       ...(mode === "create" ? { created_by: auth.admin.id } : {}),
-      ...(parsed.data.status === "published" ? { published_at: new Date().toISOString() } : {}),
     };
   } else if (kind === "announcements") {
     const parsed = adminAnnouncementSchema.safeParse(payload);
@@ -267,12 +305,13 @@ async function handleUpsert(request: Request, mode: "create" | "update") {
       attachment_path: parsed.data.attachmentPath ?? null,
       attachment_name: parsed.data.attachmentName ?? null,
       location: parsed.data.location ?? null,
-      related_event_id: parsed.data.relatedEventId ?? null,
+      ...(parsed.data.relatedEventId !== undefined
+        ? { related_event_id: parsed.data.relatedEventId }
+        : {}),
       registration_link: parsed.data.registrationLink ?? null,
       status: parsed.data.status,
       updated_by: auth.admin.id,
       ...(mode === "create" ? { created_by: auth.admin.id } : {}),
-      ...(parsed.data.status === "published" ? { published_at: new Date().toISOString() } : {}),
     };
   } else if (kind === "team") {
     const parsed = adminTeamMemberSchema.safeParse(payload);
@@ -309,7 +348,6 @@ async function handleUpsert(request: Request, mode: "create" | "update") {
       external_url: parsed.data.externalUrl ?? null,
       status: parsed.data.status,
       updated_by: auth.admin.id,
-      ...(parsed.data.status === "published" ? { published_at: new Date().toISOString() } : {}),
     };
   } else if (kind === "gallery") {
     const parsed = adminGallerySchema.safeParse(payload);
@@ -328,7 +366,6 @@ async function handleUpsert(request: Request, mode: "create" | "update") {
       location: parsed.data.location ?? null,
       status: parsed.data.status,
       updated_by: auth.admin.id,
-      ...(parsed.data.status === "published" ? { published_at: new Date().toISOString() } : {}),
     };
   } else {
     const parsed = adminPartnerSchema.safeParse(payload);
@@ -368,9 +405,20 @@ async function handleUpsert(request: Request, mode: "create" | "update") {
     if (!recordId) {
       return NextResponse.json({ error: "Record ID is required for update." }, { status: 400 });
     }
+    const current = await loadCurrentRow(supabase, kind, recordId).catch(() => undefined);
+    if (current === undefined) {
+      return NextResponse.json({ error: "Unable to load the record." }, { status: 500 });
+    }
+    if (!current) {
+      return NextResponse.json({ error: "Record not found." }, { status: 404 });
+    }
+    if (!canEditExistingContent(auth.admin.role, current.status)) {
+      return NextResponse.json({ error: LIVE_CONTENT_ERROR }, { status: 403 });
+    }
+
     const { data: updated, error } = await supabase
       .from(table)
-      .update(dbPayload)
+      .update({ ...dbPayload, ...publishedAtPatch(kind, targetStatus, current) })
       .eq("id", recordId)
       .select("*")
       .single();
@@ -395,7 +443,7 @@ async function handleUpsert(request: Request, mode: "create" | "update") {
 
   const { data: created, error } = await supabase
     .from(table)
-    .insert(dbPayload)
+    .insert({ ...dbPayload, ...publishedAtPatch(kind, targetStatus) })
     .select("*")
     .single();
 

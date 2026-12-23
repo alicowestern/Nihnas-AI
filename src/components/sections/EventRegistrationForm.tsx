@@ -287,6 +287,7 @@ export function EventRegistrationForm({
         type="submit"
         variant="primary"
         size="lg"
+        disabled={submitting}
         className="w-full"
       >
         {submitting ? "Submitting Registration..." : "Submit Free Registration"}

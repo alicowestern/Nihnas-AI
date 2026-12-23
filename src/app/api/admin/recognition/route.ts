@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { recordAuditLog } from "@/lib/audit";
-import { canSetContentStatus } from "@/lib/auth/permissions";
+import { canEditExistingContent, canSetContentStatus, type AdminRole } from "@/lib/auth/permissions";
 import { requireAdminApi } from "@/lib/auth/requireAdmin";
 import { revalidatePublicContent } from "@/lib/cache/revalidatePublic";
 import { adminRecognitionSchema, contentStatusSchema } from "@/lib/security/validation";
@@ -9,6 +9,46 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 function revalidateRecognition() {
   revalidatePublicContent(["recognitions"], ["/", "/recognition"]);
+}
+
+/** Authorizes an update against the stored status and returns the first publish date. */
+async function checkCurrentRow(
+  supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>,
+  id: string,
+  role: AdminRole
+): Promise<
+  { ok: true; publishedAt: string | null } | { ok: false; response: NextResponse }
+> {
+  const { data, error } = await supabase
+    .from("school_recognitions")
+    .select("status, published_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: "Unable to load the record." }, { status: 500 }),
+    };
+  }
+  if (!data) {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: "Record not found." }, { status: 404 }),
+    };
+  }
+  if (!canEditExistingContent(role, data.status)) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        {
+          error:
+            "Content Editors cannot change published or archived items. Ask an Administrator or the Founder.",
+        },
+        { status: 403 }
+      ),
+    };
+  }
+  return { ok: true, publishedAt: data.published_at };
 }
 
 export async function GET() {
@@ -65,12 +105,15 @@ async function upsertRecognition(request: Request, mode: "create" | "update") {
       return NextResponse.json({ error: "Database not configured." }, { status: 503 });
     }
 
+    const current = await checkCurrentRow(supabase, quickParsed.data.id, auth.admin.role);
+    if (!current.ok) return current.response;
+
     const { data, error } = await supabase
       .from("school_recognitions")
       .update({
         status: quickParsed.data.status,
         updated_by: auth.admin.id,
-        ...(quickParsed.data.status === "published"
+        ...(quickParsed.data.status === "published" && !current.publishedAt
           ? { published_at: new Date().toISOString() }
           : {}),
       })
@@ -132,18 +175,21 @@ async function upsertRecognition(request: Request, mode: "create" | "update") {
     status: parsed.data.status,
     updated_by: auth.admin.id,
     ...(mode === "create" ? { uploaded_by: auth.admin.id } : {}),
-    ...(parsed.data.status === "published"
-      ? { published_at: new Date().toISOString() }
-      : {}),
   };
+
+  const publishedNow =
+    parsed.data.status === "published" ? { published_at: new Date().toISOString() } : {};
 
   if (mode === "update") {
     if (!parsed.data.id) {
       return NextResponse.json({ error: "Record ID is required." }, { status: 400 });
     }
+    const current = await checkCurrentRow(supabase, parsed.data.id, auth.admin.role);
+    if (!current.ok) return current.response;
+
     const { data, error } = await supabase
       .from("school_recognitions")
-      .update(dbPayload)
+      .update({ ...dbPayload, ...(current.publishedAt ? {} : publishedNow) })
       .eq("id", parsed.data.id)
       .select("*")
       .single();
@@ -168,7 +214,7 @@ async function upsertRecognition(request: Request, mode: "create" | "update") {
 
   const { data, error } = await supabase
     .from("school_recognitions")
-    .insert(dbPayload)
+    .insert({ ...dbPayload, ...publishedNow })
     .select("*")
     .single();
 
